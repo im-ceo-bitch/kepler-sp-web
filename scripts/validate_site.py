@@ -74,6 +74,13 @@ for js in sorted((SITE/'assets').glob('*.js')):
     try:subprocess.run(['node','--check',str(js)],check=True,capture_output=True,text=True)
     except FileNotFoundError:print('Note: node unavailable; JS syntax check deferred')
     except subprocess.CalledProcessError as exc:ERRORS.append('JavaScript syntax: '+exc.stderr)
+# The archived original files may retain historical provenance URLs. Active site
+# routes and runtime assets must never depend on the retired repository.
+old_repo = re.compile(r'github\.com/im-ceo-bitch/spyder-network-whitepaper(?:[/?#\s"\']|$)', re.I)
+active_files = htmls + [p for p in (SITE/'assets').rglob('*') if p.suffix in ('.js','.css','.json')] + [ROOT/'scripts'/name for name in ('build_pages.py','page_content.json','whitepaper_library.py','whitepaper_content.json')] + [SITE/'Spider Blockchain Whitepaper'/'CITATION-WEB.cff']
+for path in active_files:
+    if not path.is_file(): ERRORS.append(f'missing migration file {path}'); continue
+    if old_repo.search(path.read_text(encoding='utf-8')): ERRORS.append(f'legacy Whitepaper repository dependency: {path.relative_to(ROOT)}')
 if ERRORS:
     print('FAIL: website validation errors:')
     for err in ERRORS:print(' -',err)

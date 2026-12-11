@@ -1,4 +1,4 @@
-# Verified public research record — website data reference
+# Public research record — supplied metadata — website data reference
 
 This file records the publication metadata **provided by the project founder and Claude's publication report**, as incorporated in the website. The deployment process does not query Zenodo or GitHub dynamically.
 
@@ -14,8 +14,8 @@ This file records the publication metadata **provided by the project founder and
 | Zenodo record | https://zenodo.org/records/24435471 |
 | DOI for this version | https://doi.org/10.5281/zenodo.24435471 |
 | DOI for all versions | https://doi.org/10.5281/zenodo.24435470 |
-| GitHub research repo | https://github.com/im-ceo-bitch/spyder-network-whitepaper |
-| GitHub release | https://github.com/im-ceo-bitch/spyder-network-whitepaper/releases/tag/whitepaper-v0.2.0 |
+| Historical GitHub research repo (provenance only) | https://github.com/im-ceo-bitch/spyder-network-whitepaper |
+| Historical GitHub release (provenance only) | https://github.com/im-ceo-bitch/spyder-network-whitepaper/releases/tag/whitepaper-v0.2.0 |
 | Whitepaper license | CC BY-NC-ND 4.0 International, Whitepaper scope only |
 | Brand rights | Trademark registration has **not** been claimed |
 | Protocol/mainnet | Implementation and verification pending; do not imply verified public mainnet or security audit |
@@ -39,3 +39,7 @@ Sources are part of the founder's publication report; where live verification is
 - Allocation of maximum: community/developers 35%, validators 25%, Treasury 15%, team 10%, founder 5%, partners 5%, security 5%.
 - Devnet and Internal Mainnet are independent. Public Mainnet is future access to the verified permanent network, without reissuance.
 - Approved policy is distinct from the archived historical Whitepaper v0.2.0 and from deployed consensus enforcement. A new PDF and DOI were not provided. No claim of live SPD circulation, audit or production launch.
+
+## Website 7.3 migration
+
+The website uses local Whitepaper, release notes and security policy. DOI links are retained as optional external citation destinations. Original research files are not edited. Historical GitHub URLs in source metadata are provenance, not runtime dependencies. Live DOI and website reachability could not be verified during this update.

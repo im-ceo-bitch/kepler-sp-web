@@ -23,3 +23,9 @@
 - Adds a rounded black CTA with original canvas Bézier waves, a seamless 12-second cycle, capped device pixel ratio, offscreen/hidden-page pausing and reduced-motion handling. No network dependency.
 - Regenerated 21 pages; EN/RU/UZ retained. All document copies and reader source hashes are unchanged.
 - Static validation and 97 DOM assertions pass. Chromium in-memory layout and motion checks passed before the final minor text wrapping/weight adjustment; actual Safari and production deployment remain unverified.
+
+## 7.3.0 — independent Whitepaper library
+- Removed four active links to the former research repository; local release notes, library and security policy replace them.
+- Support displays an honest unconfigured feedback state; no fabricated contact.
+- Added current citation metadata and a build validation guard; retained all original files, DOI references and Red Edition design.
+- Live deployment, DOI resolution and Git history backup are not verified.
