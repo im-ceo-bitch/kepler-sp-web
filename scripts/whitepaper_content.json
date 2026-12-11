@@ -1,0 +1,242 @@
+{
+  "whitepaper-read": {
+    "source": "docs/whitepaper/WHITEPAPER_v0.2.0_RU.md",
+    "lang": "ru",
+    "body": "<h2 id=\"chapter-1\">SPYDER NETWORK</h2>\n<h3 id=\"chapter-2\">Исследовательский Whitepaper и денежная модель SpyderCoin (SPD)</h3>\n<p><strong>Версия:</strong> v0.2.0 — Public Research Draft<br />\n<strong>Дата подготовки:</strong> 22 ноября 2026 года<br />\n<strong>Статус:</strong> ПРОЕКТ ДЛЯ ОБСУЖДЕНИЯ. Не окончательная денежная политика, не запущенный mainnet, не предложение инвестиций и не юридическая регистрация бренда.<br />\n<strong>Подготовлено для:</strong> независимого проекта Spyder Network; команда и авторство должны быть указаны фактическим владельцем репозитория при публикации.<br />\n<strong>Публичная дата:</strong> определяется будущим timestamp GitHub Release / Zenodo, а не этой датой документа.</p>\n<blockquote>\n<p><strong>Основной принцип Spyder:</strong> экономическая ценность SPD должна возникать из безопасности и использования сети, а не из обещаний роста курса. Ни дефицит, ни сжигание монет, ни стейкинг сами по себе не гарантируют повышения цены.</p>\n</blockquote>\n<hr />\n<h3 id=\"chapter-3\">1. Резюме и границы достоверности</h3>\n<p><strong>Spyder Network</strong> — название будущей экосистемы; <strong>SpyderChain</strong> — исследуемая собственная блокчейн-сеть Layer 1; <strong>SpyderCoin (SPD)</strong> — предполагаемый нативный актив; <strong>Spyder Wallet</strong> — пользовательский кошелёк. Дальнейшие возможные продукты: Spyder Messenger, Spyder ID, Spyder Terminal и приложения для цифровых сделок. Эти названия являются рабочей идентичностью проекта, а не зарегистрированными товарными знаками.</p>\n<p>По ранее созданной редакции v0.1 обсуждались разработка на Rust, прототип SpiderBFT, ключи Ed25519 и адреса <code>spider1...</code>, а также экспериментальная сеть. <strong>Эти данные не были подтверждены нами проверкой исходного кода, аудитом конкретного коммита или независимым запуском валидаторов.</strong> Нельзя заявлять готовый mainnet, реальную пропускную способность, проверенный стейкинг или наличие торгуемого SPD.</p>\n<p>Данный документ делает экономический выбор в виде <strong>исследовательской гипотезы M-01</strong>, пригодной для обсуждения и моделирования. Он не фиксирует финальный genesis, не создаёт токенов и не резервирует тикер или название. Изменения до mainnet будут версионироваться публично.</p>\n<h3 id=\"chapter-4\">2. Рыночная гипотеза: почему Spyder вообще нужен</h3>\n<p>Сама по себе «своя монета» не является конкурентным преимуществом. Bitcoin предлагает денежную предсказуемость, Ethereum — программируемые приложения и плату за ресурсы сети, Solana — высокопроизводительный расчётный слой с нативными стимулами валидаторов. TON уже связывает кошельки, сообщения, платежи и стейкинг; Base показывает, что полезное приложение может работать вообще без собственного отдельного токена. Конкурировать одним наличием Wallet, чата или быстрых переводов недостаточно.</p>\n<p><strong>Проверяемое позиционирование:</strong> Spyder помогает человеку безопасно взаимодействовать с цифровыми активами через связку «контакт — подтверждение — расчёт — проверяемый результат». Первые ценностные сценарии: удобные переводы между знакомыми, платежи разработчиков, интеграции кошелька, а при наличии аудита — условные сделки/escrow. Вводить сложности собственного L1 в пользовательский опыт нельзя: платежи в стабильных единицах могут идти в стейблкоинах, а SPD оплачивает сетевые ресурсы в инфраструктурном слое.</p>\n<p><strong>Реальный рост спроса на SPD нельзя предполагать автоматически.</strong> Если комиссии близки к нулю и пользователи моментально покупают SPD для оплаты газа, денежный спрос от таких платежей может быть очень небольшим. Нужны повторное использование, экономическая безопасность сети, независимые разработчики и прозрачный механизм распределения вознаграждений.</p>\n<h3 id=\"chapter-5\">3. Уроки денежной экономики четырёх сетей</h3>\n<div class=\"reader-table\" tabindex=\"0\"><table><thead>\n<tr>\n  <th>Сеть</th>\n  <th>Подтверждённый механизм</th>\n  <th>Сильная сторона</th>\n  <th>Ограничение для Spyder</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td>Bitcoin</td>\n  <td>Конечный предел около 21 млн, субсидия уменьшается вдвое раз в 210 000 блоков</td>\n  <td>Предсказуемость</td>\n  <td>Снижение субсидии требует устойчивого бюджета безопасности за счёт комиссий</td>\n</tr>\n<tr>\n  <td>Ethereum</td>\n  <td>Выпуск для PoS, базовая комиссия EIP-1559 сжигается</td>\n  <td>Связь активности с денежной динамикой</td>\n  <td>Сжигание зависит от реального спроса; дефицит не гарантирован</td>\n</tr>\n<tr>\n  <td>Solana</td>\n  <td>Выпуск наград стейкинга по дисинфляционному графику; комиссии и распределение валидаторам</td>\n  <td>Финансирование валидаторов на ранних этапах</td>\n  <td>Постоянный выпуск размывает доли пассивных держателей</td>\n</tr>\n<tr>\n  <td>Cosmos</td>\n  <td>Стейкинг и делегирование обеспечивают экономическую безопасность</td>\n  <td>Связь собственных монет и консенсуса</td>\n  <td>Концентрация долей, сложная устойчивость доходности</td>\n</tr>\n</tbody>\n</table></div>\n<p>Источник по Bitcoin: <a href=\"https://bitcoin.org/en/halving\">https://bitcoin.org/en/halving</a> ; по Ethereum: <a href=\"https://ethereum.org/what-is-ether/supply/\">https://ethereum.org/what-is-ether/supply/</a> и <a href=\"https://eips.ethereum.org/EIPS/eip-1559\">https://eips.ethereum.org/EIPS/eip-1559</a> ; по Solana: <a href=\"https://solana.com/docs/core/fees\">https://solana.com/docs/core/fees</a> и <a href=\"https://solana.com/staking\">https://solana.com/staking</a> ; по Cosmos: <a href=\"https://github.com/cosmos/cosmos/blob/master/VALIDATORS_FAQ.md\">https://github.com/cosmos/cosmos/blob/master/VALIDATORS_FAQ.md</a> . Отдельный анализ долгосрочного security budget Bitcoin: <a href=\"https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/\">https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/</a> .</p>\n<h3 id=\"chapter-6\">4. Ключевые цели денежной политики</h3>\n<ol>\n<li><strong>Честная предсказуемость:</strong> правила максимальной эмиссии, вестинга, наград и комиссий публичны и воспроизводимы.</li>\n<li><strong>Экономическая безопасность:</strong> операторы валидаторов не зависят только от надежд на увеличение рыночной цены.</li>\n<li><strong>Постепенное распределение:</strong> токены не должны массово выходить на рынок одномоментно; нельзя скрывать будущие разблокировки.</li>\n<li><strong>Пропорциональность полезности:</strong> дешевизна транзакций полезна пользователям, но не следует искусственно завышать комиссии только ради «ценности монеты».</li>\n<li><strong>Отсутствие привилегированной бесконечной эмиссии:</strong> нельзя иметь скрытый ключ, который произвольно увеличивает предложение.</li>\n<li><strong>Проверяемая отчётность:</strong> каждая аллокация, адрес резерва, текущий выпуск, кошельки команды и гранты должны быть публично отслеживаемы.</li>\n<li><strong>Без обещаний курса:</strong> не публикуются ценовые цели «$1», «$5», «как Bitcoin» или «гарантированный рост».</li>\n</ol>\n<h3 id=\"chapter-7\">5. Сравнение трёх моделей и выбор кандидата</h3>\n<p><strong>Модель A — фиксированная эмиссия при genesis.</strong> Все монеты создаются сразу; часть жёстко блокируется и выпускается по графику. Плюсы: нет дальнейшего mint, максимум понятен. Минусы: после исчерпания фонда валидаторов сеть полностью зависит от комиссий, а низкая начальная доля обращения может создавать давление при разблокировках.</p>\n<p><strong>Модель B — неограниченная постепенно убывающая инфляция.</strong> Награды валидаторов могут продолжаться долго. Плюсы: устойчивый источник субсидий. Минусы: постоянная эмиссия и dilution; не соответствует предпочтению предсказуемого конечного максимума.</p>\n<p><strong>Модель M-01 — ограниченный максимум + постепенный выпуск для валидаторов (рекомендуется для исследования).</strong> Только заранее объявленный резерв валидаторов создаётся постепенно; другие распределения создаются в genesis и блокируются. Максимум выпуска за весь жизненный цикл ограничен. Комиссии со временем должны играть большую роль. Это компромисс, но <strong>не подтверждение окончательной пригодности</strong>.</p>\n<h3 id=\"chapter-8\">6. SPYDERCOIN: кандидат M-01 — выпуск и распределение</h3>\n<p><strong>Проектный параметр максимума:</strong> <code>9 999 999 999 SPD</code> (ранее обсуждавшееся число, НЕ утверждено). <strong>Не путать</strong> с техническим supply прототипа. <strong>Точность:</strong> 9 знаков после запятой — исследовательский параметр, подтвердить по реализации.</p>\n<p>Из предельного запаса <strong>75% предполагается создать при genesis и поместить в проверяемые lock-контракты или протокольные блокировки</strong>; остальные <strong>25% — не создавать в genesis и выпускать исключительно по алгоритму валидаторных наград</strong>, пока не достигнут предельный максимум. Все доли пересчитываются от максимума, а не только от genesis.</p>\n<div class=\"reader-table\" tabindex=\"0\"><table><thead>\n<tr>\n  <th>Категория</th>\n  <th style=\"text-align:right\">% максимального выпуска</th>\n  <th style=\"text-align:right\">Размер, приблизительно</th>\n  <th>Принцип</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td>Сообщество, пользователи и открытые developer grants</td>\n  <td style=\"text-align:right\">35%</td>\n  <td style=\"text-align:right\">3,50 млрд SPD</td>\n  <td>До 12 лет; распределение за реальные действия и полезные проекты, с проверяемыми критериями, не за пустые регистрации</td>\n</tr>\n<tr>\n  <td>Вознаграждения безопасности / валидаторов</td>\n  <td style=\"text-align:right\">25%</td>\n  <td style=\"text-align:right\">2,50 млрд SPD</td>\n  <td>Алгоритмический выпуск в течение 15 лет, начиная только после подтверждения PoS/BFT и mainnet</td>\n</tr>\n<tr>\n  <td>Протокольная казна и поддержка экосистемы</td>\n  <td style=\"text-align:right\">15%</td>\n  <td style=\"text-align:right\">1,50 млрд SPD</td>\n  <td>До 12 лет; публичное управление, лимиты, аудит и грантовый процесс</td>\n</tr>\n<tr>\n  <td>Разработчики и основные сотрудники</td>\n  <td style=\"text-align:right\">10%</td>\n  <td style=\"text-align:right\">1,00 млрд SPD</td>\n  <td>4-летний вестинг; 12-месячный cliff; опубликованные адреса</td>\n</tr>\n<tr>\n  <td>Основатель/основатели</td>\n  <td style=\"text-align:right\">5%</td>\n  <td style=\"text-align:right\">0,50 млрд SPD</td>\n  <td>6-летний вестинг; 24-месячный cliff; опубликованные адреса</td>\n</tr>\n<tr>\n  <td>Партнёрские интеграции</td>\n  <td style=\"text-align:right\">5%</td>\n  <td style=\"text-align:right\">0,50 млрд SPD</td>\n  <td>Срок до 8 лет; только с выполнением условий, никакого скрытого консультантского объёма</td>\n</tr>\n<tr>\n  <td>Публичные блага, безопасность и независимый аудит</td>\n  <td style=\"text-align:right\">5%</td>\n  <td style=\"text-align:right\">0,50 млрд SPD</td>\n  <td>До 10 лет, гранты и bug bounties по прозрачным правилам</td>\n</tr>\n<tr>\n  <td><strong>Итого</strong></td>\n  <td style=\"text-align:right\"><strong>100%</strong></td>\n  <td style=\"text-align:right\"><strong>9,999999999 млрд SPD</strong></td>\n  <td>Без скрытой дополнительной аллокации</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Важно:</strong> это не список реально существующих кошельков и не решения о распределении собственности. При текущем отсутствии компании и подтверждённого mainnet невозможно корректно объявлять действительный genesis или присвоение кому-либо долей. Прежде чем переходить к окончательной версии, нужен опубликованный реестр получателей, on-chain блокировки, контроль ключей и механизм оспаривания распределений.</p>\n<h4 id=\"chapter-9\">6.1 Алгоритм выпуска на безопасность</h4>\n<p>Проектный резерв 25% выпускается за 15 протокольных лет по геометрически убывающей последовательности:<br />\n<code>R_y = (MAX * 0.25) * ((1 - 0.90) / (1 - 0.90^15)) * 0.90^(y-1)</code> для <code>y = 1...15</code>.<br />\nЗа пределами 15-го года новые монеты из этого резерва <strong>не выпускаются</strong>. Требуется заранее определить правила неполных лет, округления в наименьших единицах и остатка; последнее начисление должно ограничиваться фактически оставшимся резервом.</p>\n<p>Справочные расчёты: первый год около <strong>314,8 млн SPD</strong>, шестой год около <strong>185,9 млн SPD</strong>, к концу шестого года суммарно около <strong>1,475 млрд SPD</strong> из резерва 2,5 млрд. Это <strong>номинальные SPD, не долларовая стоимость и не доходность держателя</strong>.</p>\n<p>Альтернативное более медленное распределение (например, 20+ лет) следует моделировать до принятия, чтобы уменьшить ранний выпуск и продлить бюджет безопасности. Если конечный срок слишком короток, валидаторы рискуют остаться без доходов. Вся модель M-01 <strong>зависит от решения о консенсусе и наличии рабочего staking/slashing</strong>.</p>\n<h4 id=\"chapter-10\">6.2 Разблокировка и реальное предложение в обращении</h4>\n<p><strong>Максимум, выпущено всего, разблокировано, находится в обращении, застейкано и сожжено — шесть разных показателей.</strong> Генезисное создание токенов в блокировках не означает, что они сразу доступны рынку. Вознаграждения валидаторам после начисления также могут быть связаны с правилами стейкинга и вывода.</p>\n<p>Проектный cliff команды: 12 месяцев, затем до 4 лет суммарно. Основателя: 24 месяца, затем до 6 лет суммарно. Остальные фонды — <strong>пределы допустимой выдачи, не обязательство выпускать и продавать</strong>; невостребованные суммы остаются под блокировкой и публично учитываются. Никаких заявлений об «изначально свободном обращении 5%» без описанных адресов и правил ликвидности.</p>\n<p>Риск модели: высокое FDV при малой доле свободного обращения создаёт иллюзию цены и будущий навес предложения. Любое размещение должно честно раскрывать <em>max supply</em>, <em>total minted</em>, <em>circulating</em>, <em>locked</em>, <em>staking</em>, <em>treasury</em>, график и бенефициаров. См. анализ CoinGecko по low-float проектам: <a href=\"https://www.coingecko.com/research/publications/low-vs-high-float-crypto\">https://www.coingecko.com/research/publications/low-vs-high-float-crypto</a> .</p>\n<h3 id=\"chapter-11\">7. Комиссии: безопасность прежде сжигания</h3>\n<p>В качестве начального <strong>предложения</strong> моделируется сеть с динамической базовой платой за использование ресурсов; технический механизм и защита от манипулирования должны проектироваться и тестироваться отдельно.</p>\n<p><strong>Кандидат на старте mainnet:</strong> 90% оплаченной сетевой базовой комиссии — на валидаторов; 10% — в прозрачную протокольную казну на поддержку публичной инфраструктуры; <strong>0% сжигания на старте</strong>. Если введены приоритетные комиссии, 100% приоритетной надбавки получает производитель блока (конкретная структура зависит от консенсуса). Доля сжигания в будущем может обсуждаться только после устойчивости безопасности, но без скрытых переключателей и ретроактивных изменений.</p>\n<p>Преимущество: больше ресурса на инфраструктуру, меньше театральной «дефляции». Недостаток: активность сама по себе не сокращает денежный запас. Если сеть станет зрелой, может быть предложено ограниченное сжигание комиссии, <strong>но только при доказательстве достаточного security budget</strong>, с публичным голосованием, отсрочкой вступления и обновлением Whitepaper. Ethereum и Solana используют другие структуры комиссий; их нельзя безусловно копировать на непроверенный SpyderBFT.</p>\n<h4 id=\"chapter-12\">7.1 Экономика низких комиссий: испытание реальностью</h4>\n<p>Цель UX низкой платы порядка $0.005 за простую операцию — <strong>гипотетический сценарий</strong>, а не утверждённая тарифная сетка. Нельзя обещать фиксированный долларовый gas при волатильной цене SPD без полноценного ценового механизма и устойчивого субсидирования.</p>\n<div class=\"reader-table\" tabindex=\"0\"><table><thead>\n<tr>\n  <th>Сценарий (иллюстрация, не прогноз)</th>\n  <th style=\"text-align:right\">Транзакций в сутки</th>\n  <th style=\"text-align:right\">Средняя плата ($)</th>\n  <th style=\"text-align:right\">Годовой объём комиссий ($)</th>\n  <th style=\"text-align:right\">90% валидаторам ($)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td>Низкая активность</td>\n  <td style=\"text-align:right\">100 000</td>\n  <td style=\"text-align:right\">0,005</td>\n  <td style=\"text-align:right\">182 500</td>\n  <td style=\"text-align:right\">164 250</td>\n</tr>\n<tr>\n  <td>Базовый</td>\n  <td style=\"text-align:right\">1 000 000</td>\n  <td style=\"text-align:right\">0,005</td>\n  <td style=\"text-align:right\">1 825 000</td>\n  <td style=\"text-align:right\">1 642 500</td>\n</tr>\n<tr>\n  <td>Высокая активность</td>\n  <td style=\"text-align:right\">5 000 000</td>\n  <td style=\"text-align:right\">0,005</td>\n  <td style=\"text-align:right\">9 125 000</td>\n  <td style=\"text-align:right\">8 212 500</td>\n</tr>\n</tbody>\n</table></div>\n<p>Если 100 валидаторов гипотетически тратят <strong>$750/месяц каждый</strong>, совокупные прямые расходы операторов составят <strong>$900 000/год</strong>. При 100 тыс. транзакций в сутки доля комиссий, направляемая валидаторам, покрывает лишь $164 250 — <strong>дефицит $735 750 до учёта будущих комиссий, грантов и рыночной стоимости наград в SPD</strong>. При 1 млн транзакций в сутки комиссии превышают данный иллюстративный расход, но остаются другие расходы: безопасность, аудит, инфраструктура экосистемы, делегаторы и рыночные колебания. Реальные затраты операторов ещё не известны.</p>\n<p><strong>Награды валидаторам в SPD — не внешняя выручка сети в долларах.</strong> Их стоимость зависит от ликвидности и курса, а выпуск уменьшает доли прежних держателей. Избежать банкротства инфраструктуры одним красивым процентом staking APR невозможно.</p>\n<h3 id=\"chapter-13\">8. Откуда может возникать экономический спрос на SPD</h3>\n<p><strong>Внутренние и внешние механизмы различаются:</strong></p>\n<ul>\n<li><strong>Нативная плата за ресурсы сети:</strong> пользователи, приложения или спонсирующие relayer'ы должны приобретать SPD для комиссий, когда сеть действительно используется.</li>\n<li><strong>Экономическая безопасность:</strong> при PoS/BFT валидаторы связывают SPD с риском штрафов, при этом набор операторов должен оставаться независимым. Стейкинг не равен гарантии роста цен.</li>\n<li><strong>Интеграции разработчиков:</strong> уплата комиссий за развертывание/вызовы и API приложений, если сеть эти операции поддерживает. Не придумывать несуществующие возможности smart-contract VM.</li>\n<li><strong>Долгосрочная общественная репутация:</strong> проверяемость кода, работающие интеграции, предсказуемость правил, пользовательские продукты; это опосредованные факторы доверия, а не гарантированный денежный поток.</li>\n</ul>\n<p>Не вводить искусственных правил «держи 100 SPD, иначе нельзя пользоваться кошельком». Не привязывать курс к обещанному доллару, не обещать выкуп по фиксированной цене, не маскировать custodian- или stablecoin-риски. Spyder Wallet может поддерживать сторонние активы, не превращая каждую покупку в обязательный обмен на SPD. Для оплаты газа без наличия SPD у пользователя спонсирующий сервис должен по-настоящему покупать и уплачивать его за транзакцию; экономический расход не исчезает.</p>\n<h3 id=\"chapter-14\">9. Экономические границы: оценка не равна стоимости монеты</h3>\n<p>При потенциальном максимуме около 10 млрд SPD математическая <strong>полностью разводнённая оценка (FDV)</strong> выглядела бы так, если бы <em>все</em> монеты оценивались по одной рыночной цене:</p>\n<div class=\"reader-table\" tabindex=\"0\"><table><thead>\n<tr>\n  <th style=\"text-align:right\">Гипотетическая цена 1 SPD</th>\n  <th style=\"text-align:right\">Гипотетическая FDV</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td style=\"text-align:right\">$0,01</td>\n  <td style=\"text-align:right\">около $100 млн</td>\n</tr>\n<tr>\n  <td style=\"text-align:right\">$0,10</td>\n  <td style=\"text-align:right\">около $1 млрд</td>\n</tr>\n<tr>\n  <td style=\"text-align:right\">$1,00</td>\n  <td style=\"text-align:right\">около $10 млрд</td>\n</tr>\n<tr>\n  <td style=\"text-align:right\">$5,00</td>\n  <td style=\"text-align:right\">около $50 млрд</td>\n</tr>\n</tbody>\n</table></div>\n<p>Это <strong>не прогноз и не цель</strong>. Стойкость FDV зависит от оборотного предложения, глубины торгов, пользовательского спроса и экономики сети. Нельзя обосновывать цену одной лишь ограниченностью предложения: число десятичных долей и тикер сами по себе не создают фундаментальной стоимости.</p>\n<h3 id=\"chapter-15\">10. Горизонт 2026–2032: шестилетние условия, а не календарные обещания</h3>\n<p><strong>2026–2027 · Протокол.</strong> Публичное описание экономики и исходного кода; формальная спецификация допуска валидаторов, эмиссии и консенсуса; тесты отказов, синхронизации и переподключения. Ещё без продажи SPD.</p>\n<p><strong>2027–2028 · Публичный testnet.</strong> Отдельные операторы, воспроизводимая установка, block explorer, рабочие транзакции и система раскрытия уязвимостей. Метрики: точность состояния, независимость узлов, безопасность кошелька; не цена монеты.</p>\n<p><strong>2028–2029 · Проверка полезности.</strong> Небольшие реальные пользовательские сценарии после аудитов и разрешений; первые приложения; проверка удержания пользователей, цены транзакции и фактических затрат сети.</p>\n<p><strong>2029–2030 · Устойчивость.</strong> Публичные квартальные отчёты: активные независимые валидаторы, экономическая стоимость атак, бюджет безопасности, выдачи токенов, распределение комиссий, реальный спрос на gas.</p>\n<p><strong>2030–2032 · Масштабирование только по результатам.</strong> Решение о расширении сети или изменении инфраструктурного подхода по доказанным нагрузочным метрикам, ограничениям безопасности и экономической эффективности. Листинг и торговля не являются условием успеха разработки.</p>\n<p>Даты ориентировочные; каждый следующий этап начинается только при выполнении технических и экономических требований.</p>\n<h3 id=\"chapter-16\">11. Критерии готовности до утверждения tokenomics v1.0</h3>\n<p><strong>Обязательные проверки:</strong></p>\n<ol>\n<li>Опубликовать проверяемый репозиторий и указать commit hash реализованного консенсуса.</li>\n<li>Доказать, что SpyderChain действительно использует согласованную модель BFT/PoS с определённой структурой валидаторов и экономическими штрафами. Иначе выпуск «для стейкинга» бессмысленен.</li>\n<li>Проверить публичными тестами node liveness, state divergence, network partitions, восстановление после аварий, подписи/хранилище Wallet.</li>\n<li>Рассчитать несколько ставок комиссий, распределений stake, атакующих бюджетов, сценариев цены SPD и стоимости узлов. Указать сценарии <strong>очень малого спроса</strong>.</li>\n<li>Задать точный алгоритм округления эмиссии, genesis supply, max supply, блокировок, слэшинга, делегирования, распределения fees и доступного предложения.</li>\n<li>Провести независимый аудит и опубликовать исправления; тестовый токен не должен вводиться в заблуждение как реальный SPD.</li>\n<li>Опубликовать получателей аллокаций, адреса казны, правила подписи multisig, полномочия обновлений, конфликты интересов, график разблокировок.</li>\n<li>Проверить территориальные ограничения до продажи, рекламы инвестиционной доходности, поддержки платежей и стейблкоинов.</li>\n</ol>\n<p><strong>Принцип изменения денежной политики:</strong> до запуска mainnet параметры обсуждаются открыто с версионированием. После запуска нельзя допускать скрытого эмиссионного контроля; любое изменение требует опубликованного предложения, срока предупреждения, независимой проверки и прозрачного согласия участников сети. Абсолютное обещание «никогда нельзя изменить» технически неуместно для обновляемого протокола.</p>\n<h3 id=\"chapter-17\">12. Риски</h3>\n<p>Основные риски: отсутствие подтверждённого production-консенсуса, взлом кошельков, централизация валидаторов и власти над казной, экономические атаки и мосты, чрезмерные разблокировки, недостаточная выручка на безопасность, падение курса SPD, отсутствие ликвидности, конкуренция с устоявшимися экосистемами, правовое регулирование и пересечение названий Spyder/Spider с чужими проектами. Название и тикер не получают правовой защиты от одного Whitepaper. Не покупать токены у сторонних лиц, выдающих себя за «официальный SPD», пока команда не опубликует подтверждённый genesis и официальные каналы.</p>\n<h3 id=\"chapter-18\">13. Правила публикации и версий</h3>\n<p>Версия <code>v0.2.0</code> — общественное исследование; <strong>не token genesis и не выпуск монеты</strong>. Источником истины будет публичный GitHub Release c хешем SHA-256. Дополнительно можно архивировать релиз в Zenodo и получить DOI. IPFS-копию нужно pin'ить, поскольку один CID не обеспечивает доступности файла. Название и авторство публичного репозитория должен проверить фактический владелец проекта. Не публиковать seed-фразы, ключи, приватные конфигурации, персональные данные.</p>\n<p>В будущей <code>v0.3</code> необходимо устранить замечания экспертов и протестировать модель на реальной архитектуре. В <code>v1.0</code> только после аудита зафиксировать конкретные протокольные параметры. GitHub timestamp не является регистрацией товарного знака.</p>\n<h3 id=\"chapter-19\">14. Основные первичные источники и чтение</h3>\n<ol>\n<li>Bitcoin.org — Halving, ограничение эмиссии: <a href=\"https://bitcoin.org/en/halving\">https://bitcoin.org/en/halving</a></li>\n<li>Ethereum.org — Supply and Issuance: <a href=\"https://ethereum.org/what-is-ether/supply/\">https://ethereum.org/what-is-ether/supply/</a></li>\n<li>EIP-1559, комиссия и безопасность рынка газа: <a href=\"https://eips.ethereum.org/EIPS/eip-1559\">https://eips.ethereum.org/EIPS/eip-1559</a></li>\n<li>Solana — Staking и инфляция: <a href=\"https://solana.com/staking\">https://solana.com/staking</a></li>\n<li>Solana — Fee structure: <a href=\"https://solana.com/docs/core/fees/fee-structure\">https://solana.com/docs/core/fees/fee-structure</a></li>\n<li>Cosmos — Validator FAQ: <a href=\"https://github.com/cosmos/cosmos/blob/master/VALIDATORS_FAQ.md\">https://github.com/cosmos/cosmos/blob/master/VALIDATORS_FAQ.md</a></li>\n<li>Cambridge Centre for Alternative Finance — Security budget: <a href=\"https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/\">https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/</a></li>\n<li>TON — Документация интегрированных сервисов: <a href=\"https://docs.ton.org/start-here\">https://docs.ton.org/start-here</a></li>\n<li>Coinbase Base — ETH в роли газа, пример экосистемы без собственного нативного актива: <a href=\"https://help.coinbase.com/en-ca/coinbase/other-topics/other/base\">https://help.coinbase.com/en-ca/coinbase/other-topics/other/base</a></li>\n<li>CoinGecko — Low float и FDV: <a href=\"https://www.coingecko.com/research/publications/low-vs-high-float-crypto\">https://www.coingecko.com/research/publications/low-vs-high-float-crypto</a></li>\n<li>GitHub docs — архивирование и DOI: <a href=\"https://docs.github.com/en/repositories/archiving-a-github-repository/referencing-and-citing-content\">https://docs.github.com/en/repositories/archiving-a-github-repository/referencing-and-citing-content</a></li>\n<li>IPFS docs — содержание и доступность: <a href=\"https://docs.ipfs.tech/concepts/persistence/\">https://docs.ipfs.tech/concepts/persistence/</a></li>\n</ol>\n<hr />\n<p><strong>ЗАКЛЮЧЕНИЕ:</strong> M-01 предлагает ограниченный максимум, независимый долгосрочный бюджет валидаторов, строгие раскрытия разблокировок и отсутствие обещаний роста цены. Главная неопределённость — способен ли независимый SpyderChain со временем обеспечить достаточные комиссионные доходы и безопасность без постоянной эмиссии. Пока это не доказано, модель остаётся исследовательской.</p>\n",
+    "headings": [
+      [
+        "chapter-1",
+        "SPYDER NETWORK",
+        1
+      ],
+      [
+        "chapter-2",
+        "Исследовательский Whitepaper и денежная модель SpyderCoin (SPD)",
+        2
+      ],
+      [
+        "chapter-3",
+        "1. Резюме и границы достоверности",
+        2
+      ],
+      [
+        "chapter-4",
+        "2. Рыночная гипотеза: почему Spyder вообще нужен",
+        2
+      ],
+      [
+        "chapter-5",
+        "3. Уроки денежной экономики четырёх сетей",
+        2
+      ],
+      [
+        "chapter-6",
+        "4. Ключевые цели денежной политики",
+        2
+      ],
+      [
+        "chapter-7",
+        "5. Сравнение трёх моделей и выбор кандидата",
+        2
+      ],
+      [
+        "chapter-8",
+        "6. SPYDERCOIN: кандидат M-01 — выпуск и распределение",
+        2
+      ],
+      [
+        "chapter-9",
+        "6.1 Алгоритм выпуска на безопасность",
+        3
+      ],
+      [
+        "chapter-10",
+        "6.2 Разблокировка и реальное предложение в обращении",
+        3
+      ],
+      [
+        "chapter-11",
+        "7. Комиссии: безопасность прежде сжигания",
+        2
+      ],
+      [
+        "chapter-12",
+        "7.1 Экономика низких комиссий: испытание реальностью",
+        3
+      ],
+      [
+        "chapter-13",
+        "8. Откуда может возникать экономический спрос на SPD",
+        2
+      ],
+      [
+        "chapter-14",
+        "9. Экономические границы: оценка не равна стоимости монеты",
+        2
+      ],
+      [
+        "chapter-15",
+        "10. Горизонт 2026–2032: шестилетние условия, а не календарные обещания",
+        2
+      ],
+      [
+        "chapter-16",
+        "11. Критерии готовности до утверждения tokenomics v1.0",
+        2
+      ],
+      [
+        "chapter-17",
+        "12. Риски",
+        2
+      ],
+      [
+        "chapter-18",
+        "13. Правила публикации и версий",
+        2
+      ],
+      [
+        "chapter-19",
+        "14. Основные первичные источники и чтение",
+        2
+      ]
+    ],
+    "sha256": "2fdf1bca9406192ac9c8d362088b0af518e2ce4e04380a0ac9dbb1d6cca97ab6"
+  },
+  "whitepaper-summary": {
+    "source": "docs/whitepaper/PUBLIC_SUMMARY_v0.2.0_EN.md",
+    "lang": "en",
+    "body": "<h2 id=\"chapter-1\">SPYDER NETWORK — Public Research Summary v0.2.0</h2>\n<p><strong>Draft prepared: 22 November 2026.</strong> Publication timestamp will be assigned by the hosting service when posted. <strong>This is a research proposal, not a mainnet launch, token offering or registered trademark.</strong></p>\n<h3 id=\"chapter-2\">Project identity</h3>\n<ul>\n<li><strong>Spyder Network</strong>: proposed blockchain and applications ecosystem.</li>\n<li><strong>SpyderChain</strong>: proposed independent Layer-1 blockchain (previously discussed Rust / SpiderBFT / <code>spider1...</code> research implementation; not independently audited).</li>\n<li><strong>SpyderCoin (SPD)</strong>: proposed native asset for transaction fees and, conditional on validated consensus, network economic security.</li>\n<li><strong>Spyder Wallet</strong>: user-facing wallet. Spyder Messenger, Spyder ID and Spyder Terminal are additional proposed ecosystem products.</li>\n</ul>\n<h3 id=\"chapter-3\">Why create Spyder?</h3>\n<p>The design hypothesis is to make digital-asset interactions easier to understand and verify, connecting identity, contact, authorization and settlement without concealing financial risk. A new token does not by itself create demand. Product-market fit and safe infrastructure are prerequisites.</p>\n<h3 id=\"chapter-4\">Monetary design M-01 — proposed, NOT final</h3>\n<ul>\n<li>Candidate lifetime maximum: <strong>9,999,999,999 SPD</strong>; this figure was previously discussed and remains under review.</li>\n<li>Proposal: 75% minted at audited genesis into publicly visible locked allocations; up to 25% emitted as declining validator rewards over 15 years, subject to consensus security research and a deterministic capped algorithm. This is not a statement about current supply.</li>\n<li>Proposed allocations as a share of max: community/developers 35%; validator security 25%; protocol treasury 15%; core contributors 10%; founders 5%; integrations 5%; security/public goods 5%.</li>\n<li>Illustrative security emission: normalized geometric decay factor 0.90 over 15 years, with approximately 314.8m SPD in year 1 and 185.9m in year 6; exact rounding, timing and slashing are unresolved.</li>\n<li>Initial fee-policy research candidate: 90% of base fees to validators, 10% to transparent protocol treasury, 0% burned. Validator priority fees require an audited implementation. Proposing a burn now would weaken the early security budget without evidence of economic benefits.</li>\n<li>Vesting: core contributors 4 years/12-month cliff; founders 6 years/24-month cliff; community allocations subject to documented, earned-distribution milestones. Nothing here is an existing allocation or wallet balance.</li>\n</ul>\n<h3 id=\"chapter-5\">Economic integrity</h3>\n<p>Native fees, validator stake and developer activity may create utility for SPD, but <strong>supply caps, staking yield and token burning do not guarantee price appreciation</strong>. USD-denominated user payments may be supported in stablecoins while sponsors acquire SPD for gas; the actual gas consumption remains real and may be economically small. Disclose fully diluted supply, circulating supply, locked supply, emissions, vesting, holder concentration and fee revenue separately. Address validator cost in low-volume scenarios.</p>\n<h3 id=\"chapter-6\">2026–2032 research gates</h3>\n<ol>\n<li>Publish verifiable implementation and exact protocol commit.</li>\n<li>Prove independent validators, liveness, consensus safety and transaction correctness.</li>\n<li>Run public testnet and independently audit wallet, signing and consensus.</li>\n<li>Verify gas economics, distribution, validator security budget, fee revenue and honest supply reports.</li>\n<li>Approve final genesis and monetary parameters only after public review.</li>\n<li>No sale, staking yield, listing or investment-return promise in this research phase.</li>\n</ol>\n<h3 id=\"chapter-7\">References</h3>\n<ul>\n<li>Bitcoin monetary policy: <a href=\"https://bitcoin.org/en/halving\">https://bitcoin.org/en/halving</a></li>\n<li>Ethereum supply: <a href=\"https://ethereum.org/what-is-ether/supply/\">https://ethereum.org/what-is-ether/supply/</a></li>\n<li>EIP-1559: <a href=\"https://eips.ethereum.org/EIPS/eip-1559\">https://eips.ethereum.org/EIPS/eip-1559</a></li>\n<li>Solana economics: <a href=\"https://solana.com/staking\">https://solana.com/staking</a> and <a href=\"https://solana.com/docs/core/fees\">https://solana.com/docs/core/fees</a></li>\n<li>Cosmos validator economics: <a href=\"https://github.com/cosmos/cosmos/blob/master/VALIDATORS_FAQ.md\">https://github.com/cosmos/cosmos/blob/master/VALIDATORS_FAQ.md</a></li>\n<li>Cambridge security-budget research: <a href=\"https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/\">https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/funding-bitcoins-future-paying-for-security-as-the-block-subsidy-fades/</a></li>\n<li>Token float research: <a href=\"https://www.coingecko.com/research/publications/low-vs-high-float-crypto\">https://www.coingecko.com/research/publications/low-vs-high-float-crypto</a></li>\n</ul>\n<p><strong>This short document is the English summary of the Russian research draft, not a certified translation or a final executable protocol specification.</strong></p>\n",
+    "headings": [
+      [
+        "chapter-1",
+        "SPYDER NETWORK — Public Research Summary v0.2.0",
+        1
+      ],
+      [
+        "chapter-2",
+        "Project identity",
+        2
+      ],
+      [
+        "chapter-3",
+        "Why create Spyder?",
+        2
+      ],
+      [
+        "chapter-4",
+        "Monetary design M-01 — proposed, NOT final",
+        2
+      ],
+      [
+        "chapter-5",
+        "Economic integrity",
+        2
+      ],
+      [
+        "chapter-6",
+        "2026–2032 research gates",
+        2
+      ],
+      [
+        "chapter-7",
+        "References",
+        2
+      ]
+    ],
+    "sha256": "f0c3cad9748d261fcce92445e841dffb294bc8459c58a0de81d2b2cae0969f7c"
+  },
+  "whitepaper-tokenomics": {
+    "source": "docs/tokenomics/TOKENOMICS_OVERVIEW_RU.md",
+    "lang": "ru",
+    "body": "<h2 id=\"chapter-1\">SpyderCoin (SPD): денежная гипотеза M-01</h2>\n<p><strong>Исследовательский документ v0.2.0. Не принят для mainnet. Не является обещанием роста цены.</strong> Полный анализ — в <a href=\"/Spider%20Blockchain%20Whitepaper/docs/whitepaper/WHITEPAPER_v0.2.0_RU.md\">Whitepaper</a>, модель — в <a href=\"/Spider%20Blockchain%20Whitepaper/docs/tokenomics/SPYDERCOIN_M01_MODEL_v0.2.0.xlsx\">Excel</a>.</p>\n<h3 id=\"chapter-2\">Зачем нужна нативная монета</h3>\n<p>SPD рассматривается как плата за ресурсы SpyderChain и — только при наличии проверенной PoS/BFT-реализации — как актив экономической безопасности валидаторов. SPD не обязана быть средством расчёта между пользователями; приложения могут поддерживать стейблкоины, а газ оплачивать через transparent paymaster/спонсора. Реальный спрос зависит от активности сети и затрат на комиссии, которые могут оказаться очень малы.</p>\n<h3 id=\"chapter-3\">Изучаемые параметры</h3>\n<div class=\"reader-table\" tabindex=\"0\"><table><thead>\n<tr>\n  <th>Параметр</th>\n  <th>M-01, условно</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td>Предельный выпуск</td>\n  <td>9 999 999 999 SPD</td>\n</tr>\n<tr>\n  <td>Genesis</td>\n  <td>До 75% максимума, с публичными блокировками</td>\n</tr>\n<tr>\n  <td>Будущие валидаторные награды</td>\n  <td>До 25% максимума, 15-летний график</td>\n</tr>\n<tr>\n  <td>Уменьшение ежегодного наградного бюджета</td>\n  <td>Коэффициент 0,90</td>\n</tr>\n<tr>\n  <td>Предварительное распределение комиссий</td>\n  <td>90% валидаторам / 10% казне / 0% сжигание</td>\n</tr>\n<tr>\n  <td>Фактические монеты в обращении</td>\n  <td>Не определены; эта публикация не выпускает SPD</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Доли максимального выпуска, а не genesis:</strong> сообщество и разработчики — 35%; валидаторы — 25%; казна — 15%; команда — 10%; основатели — 5%; интеграции — 5%; безопасность и общественные разработки — 5%. Это <strong>не реально закреплённые доли и не существующие кошельки</strong>.</p>\n<p>График наград в год y из резерва V = 25% максимума: <code>R_y = V × (1−0,90)/(1−0,90^15) × 0,90^(y−1)</code> для <code>1 ≤ y ≤ 15</code>. Нужны правила эпох, округления, окончания резерва и лимита выпуска на уровне протокола.</p>\n<h3 id=\"chapter-4\">Главный риск M-01</h3>\n<p>Субсидии валидаторов закончатся. Если объёма транзакций и комиссий не хватит на содержание независимых валидаторов, безопасность будет экономически слаба. Цель — не обещание дефицита и не высокая цена, а воспроизводимая проверка бюджета безопасности при низком спросе, экстремальных изменениях курса SPD и атаках на консенсус.</p>\n<h3 id=\"chapter-5\">Перед утверждением</h3>\n<ol>\n<li>Подтвердить фактический консенсус, независимость валидаторов, стейкинг и слэшинг исходным кодом и тестами.</li>\n<li>Доказать выполнение инварианта максимального предложения и правил распределения вознаграждений.</li>\n<li>Рассчитать доступное предложение помесячно с учётом вестинга и потерь ликвидности.</li>\n<li>Проверить бюджет безопасности без надежды на рост рыночной цены.</li>\n<li>Опубликовать подтверждённые адреса, графики блокировок, управление ключами и внешние проверки.</li>\n<li>Не осуществлять продажу, листинг или предложение инвестиционного дохода на основании этой модели.</li>\n</ol>\n",
+    "headings": [
+      [
+        "chapter-1",
+        "SpyderCoin (SPD): денежная гипотеза M-01",
+        1
+      ],
+      [
+        "chapter-2",
+        "Зачем нужна нативная монета",
+        2
+      ],
+      [
+        "chapter-3",
+        "Изучаемые параметры",
+        2
+      ],
+      [
+        "chapter-4",
+        "Главный риск M-01",
+        2
+      ],
+      [
+        "chapter-5",
+        "Перед утверждением",
+        2
+      ]
+    ],
+    "sha256": "b7bb8b87ada6973447de51c73afcb4ba38ddeaec1ac52fcd224fb28124e08b3e"
+  },
+  "whitepaper-governance": {
+    "source": "docs/governance/RESEARCH_DECISIONS_v0.2.0.md",
+    "lang": "ru",
+    "body": "<h2 id=\"chapter-1\">Spyder Network — research decision register (v0.2.0)</h2>\n<h3 id=\"chapter-2\">Agreed brand names</h3>\n<p>Spyder Network / SpyderChain / SpyderCoin (SPD) / Spyder Wallet. The word Spyder is retained at the founder's request. Names are not trademark-registered or proven free to use internationally.</p>\n<h3 id=\"chapter-3\">Policy intent (agreed)</h3>\n<p>Build real user adoption and an economically sustainable network across 5–6 years. Do not promise a Bitcoin-like price trajectory. Do not spend on trademarks at this time. Publish a verifiable research Whitepaper before any token sale.</p>\n<h3 id=\"chapter-4\">Candidate parameters (NOT agreed or implemented)</h3>\n<ul>\n<li>M-01 capped monetary supply of 9,999,999,999 SPD.</li>\n<li>Genesis mint 75% (locked allocation); future bounded validator rewards 25% over 15 years.</li>\n<li>Proposed allocation shares and vesting per Whitepaper section 6.</li>\n<li>Proposed fee split at mainnet: 90% validators, 10% protocol treasury, initially no burn.</li>\n<li>Hypothetical gas charge, validator costs and transaction volumes are illustrative stress-test inputs, not market measurements.</li>\n</ul>\n<h3 id=\"chapter-5\">Alternatives examined</h3>\n<ul>\n<li>100% minted at genesis: transparent cap but long-term security funding is precarious.</li>\n<li>Unbounded disinflationary PoS issuance: helps ongoing validator funding but is continuously dilutive.</li>\n<li>High burn or guaranteed staking APY: rejected as premature and potentially misleading.</li>\n<li>Mandatory SPD payments for every stablecoin transfer: rejected as unnecessary friction; sponsored gas may be appropriate if secured.</li>\n</ul>\n<h3 id=\"chapter-6\">Required technical decisions before v1.0</h3>\n<ul>\n<li>Confirm actual code, consensus, independent validator permissioning, staking/slashing, finality, execution model, chain IDs and genesis.</li>\n<li>Determine launch year, unlock schedule by height/epoch, precision and rounding, treasury governance and multisig signers.</li>\n<li>Verify max supply enforcement, attacks on consensus/economic design, actual validator operation costs and fee-market behavior.</li>\n<li>Examine self-funding after year 15, e.g. fee-only security viability in low-volume scenarios; do not silently add inflation.</li>\n<li>Confirm public licence, actual author identity, names/ticker collision risk, regulatory limits on services and token sales.</li>\n</ul>\n<h3 id=\"chapter-7\">Publication status</h3>\n<p>The documents in this folder are <strong>locally generated only</strong>, and no hosted GitHub release, DOI or IPFS CID has been established here.</p>\n",
+    "headings": [
+      [
+        "chapter-1",
+        "Spyder Network — research decision register (v0.2.0)",
+        1
+      ],
+      [
+        "chapter-2",
+        "Agreed brand names",
+        2
+      ],
+      [
+        "chapter-3",
+        "Policy intent (agreed)",
+        2
+      ],
+      [
+        "chapter-4",
+        "Candidate parameters (NOT agreed or implemented)",
+        2
+      ],
+      [
+        "chapter-5",
+        "Alternatives examined",
+        2
+      ],
+      [
+        "chapter-6",
+        "Required technical decisions before v1.0",
+        2
+      ],
+      [
+        "chapter-7",
+        "Publication status",
+        2
+      ]
+    ],
+    "sha256": "5f4881b184abc8dc2f83d3028851aa91b81f1f82638ef0a2382cbb4cdf19864f"
+  },
+  "whitepaper-roadmap": {
+    "source": "docs/roadmap/ROADMAP_2026_2032_RU.md",
+    "lang": "ru",
+    "body": "<h2 id=\"chapter-1\">Дорожная карта Spyder Network, 2026–2032</h2>\n<p><strong>Не календарное обещание и не анонс запуска mainnet.</strong> Сроки приблизительные; переход возможен только после прохождения контрольных требований.</p>\n<div class=\"reader-table\" tabindex=\"0\"><table><thead>\n<tr>\n  <th>Временной ориентир</th>\n  <th>Приоритет</th>\n  <th>Проверяемый результат</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n  <td>2026–2027</td>\n  <td>Документация, исходный код, денежные сценарии</td>\n  <td>Публичная спецификация и воспроизводимые сборки, задокументированный консенсус</td>\n</tr>\n<tr>\n  <td>2027–2028</td>\n  <td>Независимая тестовая сеть</td>\n  <td>Узлы разных операторов, работающие транзакции и восстановление после отказов, блок-эксплорер</td>\n</tr>\n<tr>\n  <td>2028–2029</td>\n  <td>Проверка полезности</td>\n  <td>Кошелёк и выбранный сценарий использования проходят безопасность и реальные пользовательские испытания</td>\n</tr>\n<tr>\n  <td>2029–2030</td>\n  <td>Безопасность и монетарная устойчивость</td>\n  <td>Проверяемые метрики: комиссии, стоимость валидаторов, резерв наград, концентрация долей</td>\n</tr>\n<tr>\n  <td>2030–2032</td>\n  <td>Масштабирование, если есть спрос</td>\n  <td>Пользовательское удержание, независимые разработчики, устойчивость сети, прозрачный governance</td>\n</tr>\n</tbody>\n</table></div>\n<h3 id=\"chapter-2\">Обязательные гейты до mainnet</h3>\n<ul>\n<li>Правильно специфицированный протокол и аудированный код конкретного git-коммита.</li>\n<li>Подтверждение независимых валидаторов и критических свойств безопасности консенсуса.</li>\n<li>Защищённое хранение ключей и подпись транзакций в Spyder Wallet.</li>\n<li>Модель комиссий и устойчивости резервов для низкой активности сети.</li>\n<li>Финальный genesis, публичная токеномика, точный вестинг, ончейн-контроль денежного максимума.</li>\n<li>Юридическая и продуктовая проверка в регионах предполагаемой работы перед продажей активов.</li>\n</ul>\n<p>Выпуск mainnet, размещение монеты и регистрация товарных знаков <strong>не объявлены</strong> и не назначены датой.</p>\n",
+    "headings": [
+      [
+        "chapter-1",
+        "Дорожная карта Spyder Network, 2026–2032",
+        1
+      ],
+      [
+        "chapter-2",
+        "Обязательные гейты до mainnet",
+        2
+      ]
+    ],
+    "sha256": "00722a6924babb4750d9fb4e8ebefd4e25893c9cef3e3bf10587c856fed7c4a3"
+  }
+}

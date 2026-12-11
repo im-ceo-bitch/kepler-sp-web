@@ -4,7 +4,7 @@ from pathlib import Path
 from html import escape
 import json
 import xml.etree.ElementTree as ET
-ROOT=Path(__file__).resolve().parents[1]; SITE=ROOT/'site'; BASE='https://spyder.ac'; VERSION='7.0.0'
+ROOT=Path(__file__).resolve().parents[1]; SITE=ROOT/'site'; BASE='https://spyder.ac'; VERSION='7.1.0'
 DOI='https://doi.org/10.5281/zenodo.24435471'; REPO='https://github.com/im-ceo-bitch/spyder-network-whitepaper'
 DATA=json.loads((ROOT/'scripts/page_content.json').read_text()); ICONS=(ROOT/'scripts/icons.html').read_text()
 def t(en,ru,uz):
@@ -22,7 +22,7 @@ labels={
  'index':('Overview','Обзор','Bosh sahifa'),'chain':('Protocol','Протокол','Protokol'),'coin':('Economy','Экономика','Iqtisodiyot'),'governance':('Governance','Управление','Boshqaruv'),'whitepaper':('Whitepaper','Whitepaper','Whitepaper'),'explorer':('Explorer','Обозреватель','Explorer'),'security':('Security','Безопасность','Xavfsizlik'),'developers':('Developers','Разработчикам','Dasturchilar'),'roadmap':('Roadmap','Дорожная карта','Yo‘l xaritasi'),'wallet':('Wallet','Кошелёк','Hamyon'),'network':('Ecosystem','Экосистема','Ekotizim'),'download':('Downloads','Загрузки','Yuklamalar'),'support':('Support','Поддержка','Yordam'),'privacy':('Privacy','Приватность','Maxfiylik'),'terms':('Terms','Условия','Shartlar')}
 def link(n,cls=''):return a('/' if n=='index' else '/'+n+'.html',labels[n],cls)
 def nav():
-    return '<nav class="nav" aria-label="Primary navigation"><a class="brand" href="/"><img src="/assets/spyder-symbol-black.png" alt="" width="32" height="32">spyder <small>network</small></a><div class="navlinks">'+''.join(link(n) for n in ['chain','coin','wallet','roadmap'])+'</div><div class="nav-tools"><label class="language"><select id="language" aria-label="Language / Язык / Til"><option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option></select></label>'+link('whitepaper','pill nav-cta')+'<button type="button" class="menu menu-btn" aria-label="Menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span></button></div></nav><nav class="drawer mobile-menu" id="mobile-menu" aria-label="All pages" hidden>'+''.join(link(n) for n in labels)+'</nav>'
+    return '<nav class="nav" aria-label="Primary navigation"><a class="brand" href="/"><img src="/assets/spyder-symbol-black.png" alt="" width="32" height="32">spyder <small>network</small></a><div class="navlinks">'+''.join(link(n) for n in ['chain','coin','wallet','roadmap'])+'</div><div class="nav-tools"><label class="language"><select id="language" aria-label="Language / Язык / Til"><option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option></select></label>'+link('whitepaper','pill nav-cta')+'<button type="button" class="menu menu-btn" aria-label="Menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span></button></div></nav><nav class="drawer mobile-menu" id="mobile-menu" aria-label="All pages" hidden>'+''.join(link(n) for n in labels if not n.startswith('whitepaper-'))+'</nav>'
 def closing():return '<section class="closing"><div class="shell"><h2>'+t('Transparent by design.','Прозрачность в основе.','Asosida shaffoflik.')+'</h2><p>'+t('Predictable supply. Open protocol. Verifiable rules.','Предсказуемая эмиссия. Открытый протокол. Проверяемые правила.','Bashoratli emissiya. Ochiq protokol. Tekshiriladigan qoidalar.')+'</p>'+link('whitepaper','pill')+'</div></section>'
 def footer():
     groups=[(('Network','Сеть','Tarmoq'),['chain','coin','governance','explorer','roadmap']),(('Resources','Ресурсы','Resurslar'),['whitepaper','security','developers','support']),(('Products','Продукты','Mahsulotlar'),['wallet','network','download','privacy','terms'])]
@@ -65,12 +65,15 @@ for n,d in DATA.items():
     if n not in PAGES: PAGES[n]=hero(d['title'],d['lead'])+d['body']
 # Historical v0.2.0 is distinct from approved policy 1.0.
 PAGES['whitepaper']=PAGES['whitepaper']+section('monetary-policy',('Monetary Protocol 1.0','Monetary Protocol 1.0','Monetary Protocol 1.0'),('M-01 is now approved by the project. The archived v0.2.0 document remains a historical research record; a new published PDF/DOI was not supplied.','M-01 утверждена проектом. Архив v0.2.0 остаётся историческим исследованием; новый опубликованный PDF/DOI не предоставлен.','M-01 loyiha tomonidan tasdiqlangan. v0.2.0 tarixiy tadqiqot; yangi PDF/DOI taqdim etilmagan.'),card(labels['coin'],ECON_DESC,'stack',link('coin','pill resource-link'),cls='wide center'))
+# Public document library and HTML reader. The original source is never modified.
+from whitepaper_library import add_library
+add_library(globals())
 for n,body in PAGES.items():
     name='Spyder Network — Transparent by design.' if n=='index' else labels.get(n,('Page not found',)*3)[0]+' — Spyder Network'
     titles=[name]*3 if n=='index' else [l+' — Spyder Network' for l in labels.get(n,('Page not found','Страница не найдена','Sahifa topilmadi'))]
     canonical=BASE+('/' if n=='index' else '/'+n+'.html'); attrs=' '.join(f'data-title-{l}="{escape(v,quote=True)}"' for l,v in zip(('en','ru','uz'),titles))
     head=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="Spyder Network — approved monetary policy, public research and network development."><title>{escape(name)}</title><link rel="canonical" href="{canonical}"><link rel="icon" href="/assets/favicon-48.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta property="og:title" content="{escape(name,quote=True)}"><meta property="og:image" content="{BASE}/assets/og-spyder.png"><meta property="og:url" content="{canonical}"><link rel="stylesheet" href="/assets/styles.css?v={VERSION}"><script defer src="/assets/site-config.js?v={VERSION}"></script><script defer src="/assets/app.js?v={VERSION}"></script><script defer src="/assets/motion.js?v={VERSION}"></script></head><body {attrs}>'
-    (SITE/(n+'.html')).write_text(head+'<a class="skip" href="#main">'+t('Skip to content','К содержимому','Mazmunga o‘tish')+'</a>'+ICONS+nav()+'<main id="main">'+body+(closing() if n not in ('privacy','terms','404') else '')+'</main>'+footer()+'</body></html>\n',encoding='utf-8')
+    (SITE/(n+'.html')).write_text(head+'<a class="skip" href="#main">'+t('Skip to content','К содержимому','Mazmunga o‘tish')+'</a>'+ICONS+nav()+'<main id="main">'+body+(closing() if n not in ('privacy','terms','404') and not n.startswith('whitepaper-') else '')+'</main>'+footer()+'</body></html>\n',encoding='utf-8')
 ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns);root=ET.Element('{'+ns+'}urlset')
 for n in sorted(PAGES):
     if n!='404':ET.SubElement(ET.SubElement(root,'{'+ns+'}url'),'{'+ns+'}loc').text=BASE+('/' if n=='index' else '/'+n+'.html')
