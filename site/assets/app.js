@@ -1,4 +1,4 @@
-/* Spyder Network v6: independent, zero-network site interaction controller. */
+/* Spyder Network v7: independent, zero-network site interaction controller. */
 (() => {
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -45,7 +45,7 @@
     if (menu && !menu.hidden && !menu.contains(e.target) && !menuButton.contains(e.target)) closeMenu();
   });
   $$('.mobile-menu a').forEach(el => el.addEventListener('click', () => closeMenu()));
-  window.addEventListener('resize', () => { if (window.innerWidth > 1020) closeMenu(); });
+
   function updateSimulation() {
     const input = $('#tx-range');
     if (!input) return;
