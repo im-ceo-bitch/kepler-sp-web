@@ -16,3 +16,10 @@
 - Original official spider logo, favicon, publication references and locale switch retained.
 - External JS and local assets; no CDN fonts or new dependency requirements.
 - Existing overlay ZIP deployment mechanism preserved. Canonical domain remains spyder.ac.
+
+## 7.2.0 — Spyder Red Edition
+- Preserves the complete 7.1 Whitepaper library and public reading routes.
+- Introduces red accent tokens (#D92D2B for text and primary buttons, #FF6262 on dark surfaces), selected headings, economic metrics, chart and icons. The exact official red hex was not present in the supplied brand assets; these values are design choices.
+- Adds a rounded black CTA with original canvas Bézier waves, a seamless 12-second cycle, capped device pixel ratio, offscreen/hidden-page pausing and reduced-motion handling. No network dependency.
+- Regenerated 21 pages; EN/RU/UZ retained. All document copies and reader source hashes are unchanged.
+- Static validation and 97 DOM assertions pass. Chromium in-memory layout and motion checks passed before the final minor text wrapping/weight adjustment; actual Safari and production deployment remain unverified.
