@@ -8,7 +8,8 @@ manifest=(public/'SHA256SUMS-WEB.txt').read_text().splitlines()
 for line in manifest:
     expected,rel=line.split('  ',1)
     assert sha(public/rel)==sha(src/rel)==expected,rel
-for route,d in json.loads((root/'scripts/whitepaper_content.json').read_text()).items():
+readers=json.loads((root/'scripts/whitepaper_content.json').read_text())
+for route,d in readers.items():
     assert sha(src/d['source'])==d['sha256'],route
     assert d['body'] in (root/'site'/f'{route}.html').read_text(),route
-print(f'PASS: {len(manifest)} public copies identical to original, 5 reader source hashes and rendered fragments')
+print(f'PASS: {len(manifest)} public copies identical to original, {len(readers)} reader source hashes and rendered fragments')

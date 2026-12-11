@@ -1,0 +1,2 @@
+# Policy update — 11 December 2026
+M-01 policy approved, network not activated. See [Russian policy addendum](docs/tokenomics/MONETARY_PROTOCOL_1.0_RU.md) and [machine-readable policy](docs/tokenomics/MONETARY_POLICY_1.0.json). The v0.2.0 whitepaper and model remain immutable research archives. Do not present the archived PDF as current production evidence. Publish a new versioned release separately; the original DOI (if issued) should remain linked to its original version.

@@ -29,3 +29,11 @@
 - Support displays an honest unconfigured feedback state; no fabricated contact.
 - Added current citation metadata and a build validation guard; retained all original files, DOI references and Red Edition design.
 - Live deployment, DOI resolution and Git history backup are not verified.
+
+## 7.4.0 — Monetary Protocol Integration
+
+- Add the unmodified 1.0 policy addendum, JSON and update README to the merged repository and public library.
+- Exact cumulative-floor annual budgets, allocation amounts, vesting terms and explicit activation requirements.
+- New public policy reader, local JSON access from Economy, Whitepaper, Protocol, Developers and Governance.
+- Preserve v0.2.0 research, DOI provenance, three-language UI, Red Edition and existing deployment configuration.
+- Mainnet activation remains unverified and prohibited by the supplied reference policy.

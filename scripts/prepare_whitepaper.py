@@ -12,13 +12,14 @@ SRC=ROOT/'Spider Blockchain Whitepaper'
 DEST=ROOT/'site'/'Spider Blockchain Whitepaper'
 PREFIX='/Spider%20Blockchain%20Whitepaper/'
 DOCS={
+ 'whitepaper-policy':('docs/tokenomics/MONETARY_PROTOCOL_1.0_RU.md','ru'),
  'whitepaper-read':('docs/whitepaper/WHITEPAPER_v0.2.0_RU.md','ru'),
  'whitepaper-summary':('docs/whitepaper/PUBLIC_SUMMARY_v0.2.0_EN.md','en'),
  'whitepaper-tokenomics':('docs/tokenomics/TOKENOMICS_OVERVIEW_RU.md','ru'),
  'whitepaper-governance':('docs/governance/RESEARCH_DECISIONS_v0.2.0.md','ru'),
  'whitepaper-roadmap':('docs/roadmap/ROADMAP_2026_2032_RU.md','ru'),
 }
-PUBLIC=[p.relative_to(SRC).as_posix() for p in (SRC/'docs').rglob('*') if p.is_file()]+['README.md','README_RU.md','CHANGELOG.md','CITATION.cff','RELEASE_NOTES_v0.2.0.md','RIGHTS_AND_BRAND.md','SECURITY.md','SHA256SUMS.txt','CONTRIBUTING.md','PUBLICATION_GUIDE_RU.md']
+PUBLIC=[p.relative_to(SRC).as_posix() for p in (SRC/'docs').rglob('*') if p.is_file()]+['MONETARY_PROTOCOL_1.0_README.md','README.md','README_RU.md','CHANGELOG.md','CITATION.cff','RELEASE_NOTES_v0.2.0.md','RIGHTS_AND_BRAND.md','SECURITY.md','SHA256SUMS.txt','CONTRIBUTING.md','PUBLICATION_GUIDE_RU.md']
 class Renderer(mistune.HTMLRenderer):
     def __init__(self,source):
         super().__init__(escape=True); self.source=source; self.headings=[]

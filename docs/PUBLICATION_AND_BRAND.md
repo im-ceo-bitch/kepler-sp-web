@@ -43,3 +43,7 @@ Sources are part of the founder's publication report; where live verification is
 ## Website 7.3 migration
 
 The website uses local Whitepaper, release notes and security policy. DOI links are retained as optional external citation destinations. Original research files are not edited. Historical GitHub URLs in source metadata are provenance, not runtime dependencies. Live DOI and website reachability could not be verified during this update.
+
+## Website 7.4 policy source
+
+The policy addendum dated 2026-12-11 and `MONETARY_POLICY_1.0.json` are published locally. Exact reward budgets use cumulative-floor rounding; Treasury fee share is rounded down to an atomic unit, with the remainder for validators. Target allocations and vesting terms are not live wallets or executable vesting evidence. The original research DOI refers to the historical publication only. No new PDF/DOI, legal review or activation evidence was supplied.

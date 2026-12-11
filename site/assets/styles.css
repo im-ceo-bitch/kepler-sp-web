@@ -47,3 +47,15 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(
 @media(max-width:650px){.closing-art{aspect-ratio:2.25}.closing-copy h2{max-width:340px}.closing-copy p{font-size:18px}.closing-copy .kicker{margin-bottom:16px}.hero-accent{margin-top:.05em}.closing-copy{padding-inline:20px}}
 @media(prefers-reduced-motion:reduce){.network-art:before,.closing:before{animation:none!important}.pill{transition:none!important}.pill:hover{transform:none}}
 .closing-line{display:block}.closing-copy .pill{font-weight:450}.closing-copy .kicker{font-weight:500}
+
+/* M-01 public allocation cards — use existing Red Edition palette. */
+.policy-allocations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px;text-align:left}
+.policy-allocation-row{min-width:0;padding:20px;border-radius:22px;background:#fff}
+.policy-allocation-row>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:18px}
+.policy-allocation-row>div:first-child>span{color:var(--spyder-red);font-weight:700;flex-shrink:0}
+.policy-amount{font-size:clamp(16px,2.1vw,21px);font-weight:650;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:12px}
+.policy-allocation-row p{font-size:14px;line-height:1.4;margin:6px 0 13px;color:#606164}
+.policy-track{height:7px;background:#f3dddd;border-radius:999px;overflow:hidden}.policy-track i{display:block;height:100%;background:var(--spyder-red);border-radius:999px}
+@media(max-width:650px){.policy-allocations{grid-template-columns:1fr;gap:12px}.policy-allocation-row{padding:18px}.policy-allocation-row>div:first-child{font-size:17px}}
+
+.policy-pending{padding-left:1.3em;margin:22px 0 0;color:#606164;line-height:1.55;font-size:17px}.policy-pending li{margin:8px 0}.policy-pending li::marker{color:var(--spyder-red)}
