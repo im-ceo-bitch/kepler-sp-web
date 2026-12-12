@@ -57,6 +57,10 @@ jobs:
           test -f site/assets/app.js || { echo '::error::site/assets/app.js is missing'; exit 1; }
           python3 scripts/validate_site.py
           node --check site/assets/app.js
+          test -f site/ceo/index.html
+          test -f wrangler.ceo.json
+          python3 scripts/validate_ceo.py
+          node scripts/test_ceo_proposals.cjs
 
       - name: Verify token and diagnose Worker visibility
         shell: bash
@@ -166,3 +170,10 @@ jobs:
             echo "Commit: \`$(git rev-parse --short HEAD)\`"
             echo 'Custom domains are managed under Worker Settings → Domains & Routes.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy CEO to Cloudflare Worker spyder-ceo
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 deploy --config wrangler.ceo.json
+          echo 'CEO: https://ceo.spyder.ac/' >> "$GITHUB_STEP_SUMMARY"
