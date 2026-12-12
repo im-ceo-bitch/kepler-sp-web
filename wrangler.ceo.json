@@ -1,1 +1,15 @@
-{"name":"spyder-ceo","compatibility_date":"2026-11-01","workers_dev":false,"assets":{"directory":"./site/ceo"}}
+{
+  "name": "spyder-ceo",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./site/ceo"
+  },
+  "routes": [
+    {
+      "pattern": "ceo.spyder.ac",
+      "custom_domain": true
+    }
+  ],
+  "preview_urls": false
+}

@@ -1,0 +1,9 @@
+# Spyder CEO 1.5 — launch
+
+1. Upload `spyder-web-update-ceo-1.5.0.zip` at repository root; wait for the existing unpack workflow to succeed. The main site's existing deployment remains independent.
+2. Upload the separately supplied `spyder-ceo-deploy.yml` directly to `.github/workflows/spyder-ceo-deploy.yml` on main. The existing ZIP unpacker deliberately skips `.github/`; copying the workflow into a ZIP does not install it.
+3. In Actions run **SPYDER CEO — Cloudflare Worker** manually. Subsequent successful unpack runs also trigger it. It uses the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The token must be authorized to create/edit Worker `spyder-ceo` and attach a custom domain in the `spyder.ac` zone. If restricted to `spider-ac`, extend authorization in Cloudflare and update the secret securely; do not commit tokens.
+4. The configuration declares `ceo.spyder.ac` as a Cloudflare Custom Domain. The zone must already be active in that account. If a conflicting DNS record or domain assignment exists, inspect it and resolve only the `ceo` hostname conflict manually. Do not remove or move `spyder.ac` or `spider-ac`. Cloudflare provisions DNS and TLS for the custom domain. See https://developers.cloudflare.com/workers/configuration/routing/custom-domains/ .
+5. Check https://ceo.spyder.ac/ and its /proposal/ page, test the mobile contact buttons and a sample brief, and verify the main website still works. The fallback is https://spyder.ac/ceo/.
+
+Public portrait and business contacts provided by owner. No email or CRM configured. WhatsApp opens a prefilled draft after user action; visitor sends it themselves. Telegram copies the brief and opens the conversation; paste/send manually. Nothing is reported as submitted. Long briefs can be copied or downloaded instead. The separate workflow has not been run on GitHub or Cloudflare in this environment.

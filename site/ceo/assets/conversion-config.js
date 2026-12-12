@@ -1,2 +1,2 @@
-/* Public configuration. Set only a confirmed business email; no keys or tokens. */
-window.SPYDER_CEO_CONVERSION = Object.freeze({ businessEmail: '' });
+/* Confirmed public business contacts; no secret credentials. */
+window.SPYDER_CEO_CONVERSION=Object.freeze({businessEmail:'',whatsapp:'998508898845',telegram:'SaudiClub966',phone:'+998508898845'});

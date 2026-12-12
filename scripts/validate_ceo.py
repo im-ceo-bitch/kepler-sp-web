@@ -39,7 +39,7 @@ links=0
 for f,p in pages.items():
     for u in p.urls:
         a=urlsplit(u)
-        if a.scheme: assert a.scheme=='https',u;continue
+        if a.scheme: assert a.scheme=='https' or u=='tel:+998508898845',u;continue
         target=(f.parent/unquote(a.path)).resolve() if a.path else f
         assert target.is_relative_to(root.resolve()) and target.is_file(),(f,u)
         if a.fragment: assert target in pages and a.fragment in pages[target].ids,(f,u)
