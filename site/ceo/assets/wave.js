@@ -14,10 +14,10 @@ function createWave(canvas){
     const pinch=.67+.048*Math.sin(t), mid=.64+.035*Math.sin(t+.6);
     const count=closing?20:24;
     const gradient=ctx.createLinearGradient(0,0,w,0);
-    gradient.addColorStop(0,'rgba(234,50,50,.36)');
-    gradient.addColorStop(.30,'rgba(241,44,44,.24)');
-    gradient.addColorStop(pinch,'rgba(255,71,71,.43)');
-    gradient.addColorStop(1,'rgba(234,50,50,.28)');
+    gradient.addColorStop(0,'rgba(234,50,50,.25)');
+    gradient.addColorStop(.30,'rgba(241,44,44,.17)');
+    gradient.addColorStop(pinch,'rgba(255,71,71,.33)');
+    gradient.addColorStop(1,'rgba(234,50,50,.20)');
     ctx.strokeStyle=gradient; ctx.lineWidth=closing?.85:1;
     for(let i=0;i<count;i++){
       const q=i/(count-1)-.5;

@@ -1,0 +1,15 @@
+(()=>{'use strict';
+const menu=document.querySelector('.ceo-menu'),summary=menu?.querySelector('summary');
+if(menu){document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('.ceo-menu-list a')))menu.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus()}});}
+const lang=document.querySelector('#lang'),footerButtons=[...document.querySelectorAll('[data-footer-lang]')];
+function reflectLanguage(){document.querySelectorAll('.ceo-footer a[href],.ceo-menu-list a[href]').forEach(a=>{const raw=a.getAttribute('href');if(!/^(?:\.\/|\.\.\/)/.test(raw))return;const [pathQuery,hash='']=raw.split('#'),[path,q='']=pathQuery.split('?');const params=new URLSearchParams(q);params.set('lang',document.documentElement.lang);a.setAttribute('href',path+'?'+params.toString()+(hash?'#'+hash:''))});footerButtons.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.footerLang===document.documentElement.lang));b.disabled=!!lang?.disabled})}
+footerButtons.forEach(b=>b.addEventListener('click',()=>{if(!lang||lang.disabled)return;lang.value=b.dataset.footerLang;lang.dispatchEvent(new Event('change',{bubbles:true}));reflectLanguage()}));
+lang?.addEventListener('change',reflectLanguage);new MutationObserver(reflectLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});if(lang)new MutationObserver(reflectLanguage).observe(lang,{attributes:true,attributeFilter:['disabled']});reflectLanguage();
+const wrap=document.querySelector('.switch-wrap'),tabs=document.querySelector('#portfolio-tabs'),mobile=matchMedia('(max-width:760px)');if(!wrap||!tabs)return;
+let last=window.scrollY,anchor=last,dir=0,scheduled=false;
+function revealActive(){const a=tabs.querySelector('[aria-selected="true"]');if(!a)return;const ar=a.getBoundingClientRect(),tr=tabs.getBoundingClientRect();if(ar.left<tr.left)tabs.scrollLeft+=ar.left-tr.left-5;else if(ar.right>tr.right)tabs.scrollLeft+=ar.right-tr.right+5;}
+function update(){scheduled=false;const y=Math.max(0,window.scrollY),delta=y-last;last=y;const stuck=wrap.getBoundingClientRect().top<=parseFloat(getComputedStyle(wrap).top)+2;
+if(!mobile.matches||!stuck||y<80||wrap.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')){wrap.classList.remove('is-tucked');anchor=y;dir=0;return}
+const next=Math.sign(delta);if(next&&next!==dir){anchor=y;dir=next}if(dir>0&&y-anchor>18)wrap.classList.add('is-tucked');if(dir<0&&anchor-y>12)wrap.classList.remove('is-tucked');}
+window.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(update)}},{passive:true});window.addEventListener('resize',()=>{wrap.classList.remove('is-tucked');revealActive();update()},{passive:true});tabs.addEventListener('focusin',()=>{wrap.classList.remove('is-tucked');revealActive()});new MutationObserver(()=>{wrap.classList.remove('is-tucked');revealActive()}).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});lang?.addEventListener('change',()=>requestAnimationFrame(revealActive));revealActive();update();
+})();
