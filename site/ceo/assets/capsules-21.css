@@ -1,0 +1,67 @@
+/* Spyder CEO 2.1 — approved Capsule Buttons. Load after refined.css.
+   Footer layout remains under review. Only explicit action classes are styled here. */
+:root{--capsule-height:52px;--capsule-radius:999px;--capsule-press:.975}
+.capsule.capsule{
+ --capsule-bg:#f0f0f2;--capsule-hover:#e6e6e9;--capsule-ink:#111;--capsule-border:transparent;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
+ min-height:var(--capsule-height);min-width:0;max-width:100%;padding:13px 22px;
+ border:1px solid var(--capsule-border);border-radius:var(--capsule-radius);
+ background:var(--capsule-bg);color:var(--capsule-ink);box-shadow:none;
+ font:inherit;font-size:16px;font-weight:600!important;line-height:1.35;letter-spacing:-.012em;
+ text-align:center;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;
+ cursor:pointer;vertical-align:middle;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition:background-color .18s ease,color .18s ease,transform .16s cubic-bezier(.2,.7,.3,1),border-color .18s ease;
+}
+.capsule.capsule--primary{--capsule-bg:#111;--capsule-hover:#2b2b2e;--capsule-ink:#fff}
+.capsule.capsule--white,.capsule.capsule--inverse{--capsule-bg:#fff;--capsule-hover:#e9e9ed;--capsule-ink:#111}
+.capsule.capsule--accent{--capsule-bg:#d92d2b;--capsule-hover:#bb2524;--capsule-ink:#fff}
+.capsule.capsule--dark{--capsule-bg:#29292c;--capsule-hover:#3a3a3e;--capsule-ink:#fff;--capsule-border:#ffffff16}
+.capsule.capsule:hover{background:var(--capsule-hover);color:var(--capsule-ink);text-decoration:none;transform:none;box-shadow:none}
+.capsule.capsule:active{transform:scale(var(--capsule-press))}
+.capsule.capsule:focus-visible{outline:2px solid #d92d2b;outline-offset:4px}
+.manifesto .capsule:focus-visible,.case-hero.spyder .capsule:focus-visible,.case-hero.spector .capsule:focus-visible,.industry-main .capsule:focus-visible,.intel-dark .capsule:focus-visible,.builder-output .capsule:focus-visible{outline-color:#fff}
+.capsule.capsule:disabled,.capsule.capsule[aria-disabled=true]{opacity:.45;cursor:not-allowed;transform:none;background:var(--capsule-bg);box-shadow:none}
+.capsule.capsule>span{max-width:100%;min-width:0}
+/* The exact approved project card hierarchy: one full-width main action and two light actions. */
+.showcase-actions.capsule-actions,.showroom-intro .actions.capsule-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px;width:100%;align-items:stretch}
+.showcase-actions.capsule-actions{margin-top:auto;padding-top:24px}
+.capsule-actions .capsule.capsule{width:100%;margin:0;padding-inline:14px}
+.capsule-actions .capsule-action-main,.capsule-actions-pair>.capsule{grid-column:1/-1}
+.showcase-card .capsule-actions .capsule{font-size:15px}
+.showcase-card .capsule-actions .capsule-action-main{font-size:16px}
+/* Consistent spacing, also when Russian or Uzbek labels wrap. */
+.case-hero .actions{gap:10px;margin-top:28px}
+.case-hero .actions .capsule{flex:0 1 auto}
+.service-actions,.tech-links,.quick-actions,.export-actions,.prop-links,.case-related{gap:10px}
+.service-actions .capsule{margin:0}
+.intel-skill>.capsule,.tech-links>.capsule,.quick-continue>.capsule{margin-top:0}
+.capsule.case-back{min-height:48px;margin-bottom:20px;font-size:15px;padding:11px 19px}
+.capsule.case-brief-link{display:flex;width:fit-content;margin:14px auto 0}
+.manifesto .capsule.manifesto-cta{margin-top:28px}
+.capsule.capsule-contact{flex-direction:column;gap:2px;padding:10px 20px;align-items:center;min-height:58px}
+.capsule.capsule-contact b{font-size:15px;font-weight:600;line-height:1.3}
+.capsule.capsule-contact small{font-size:12px;line-height:1.25;color:#68686d}
+.contact-links,.hero-contact .contact-links{gap:10px}
+.contact-direct .contact-links{gap:10px}
+/* Existing lightbox utilities become actual circular controls with localized accessible names. */
+.experience-lightbox .capsule.capsule--icon{width:48px;height:48px;min-width:48px;min-height:48px;padding:0;flex:0 0 48px;border-radius:50%;font-size:24px!important;font-weight:500!important;line-height:1;letter-spacing:0}
+@media(max-width:760px){
+ :root{--capsule-height:50px}
+ .capsule.capsule{padding:12px 20px;font-size:16px}
+ .showcase-card .capsule-actions .capsule,.showroom-intro .capsule-actions .capsule{font-size:14px;padding-inline:12px}
+ .showcase-card .capsule-actions .capsule-action-main,.showroom-intro .capsule-actions .capsule-action-main{font-size:16px}
+ .case-hero .actions .capsule{flex:1 1 145px}
+ .case-hero .actions .capsule:first-child{flex-basis:100%}
+ .contact-direct .capsule-contact{flex:1 1 145px}
+}
+@media(max-width:360px){
+ .capsule-actions{gap:8px!important}
+ .showcase-card .capsule-actions .capsule{padding-inline:9px;font-size:13px}
+ .showcase-card .capsule-actions .capsule-action-main{font-size:15px}
+ .service-actions>.capsule,.tech-links>.capsule{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.capsule.capsule{transition:none}.capsule.capsule:active{transform:none}}
+@media print{.capsule{box-shadow:none!important}}
+/* Kelvin's legacy hero color has higher specificity; action hierarchy remains shared. */
+.case-hero.kelvin .capsule.button{background:var(--capsule-bg);color:var(--capsule-ink)}
+.case-hero.kelvin .capsule.button:hover{background:var(--capsule-hover);color:var(--capsule-ink)}

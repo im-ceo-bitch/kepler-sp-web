@@ -25,6 +25,9 @@ for path in sorted(ROOT.rglob('*.html')):
     for old in soup.select('link[href$="refined.css"],script[src$="refined.js"],.ceo-menu'):old.decompose()
     soup.head.append(soup.new_tag('link',rel='stylesheet',href=asset+'refined.css'))
     soup.head.append(soup.new_tag('script',src=asset+'refined.js',defer=''))
+    # Retain the approved action stylesheet after legacy chrome overrides.
+    for old in soup.select('link[href$="capsules-21.css"]'):old.decompose()
+    if (ROOT/'assets/capsules-21.css').is_file():soup.head.append(soup.new_tag('link',rel='stylesheet',href=asset+'capsules-21.css'))
     menu='<details class="ceo-menu"><summary aria-label="Menu / Меню / Menyu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></summary><nav class="ceo-menu-list" aria-label="Navigation">'+''.join(link(anchor+'#'+k,v) for k,v in NAV)+link(anchor+'#brief-builder',('Start a brief','Подготовить бриф','Brif tayyorlash'),'menu-brief')+link('https://spyder.ac/',('Spyder Network ↗','Spyder Network ↗','Spyder Network ↗'))+'</nav></details>'
     soup.select_one('.top-right').append(BeautifulSoup(menu,'html.parser'))
     soup.footer.replace_with(BeautifulSoup(footer(base,asset,home),'html.parser'))

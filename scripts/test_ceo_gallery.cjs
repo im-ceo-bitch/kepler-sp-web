@@ -25,7 +25,7 @@ next.emit('click');assert.equal(position.textContent,'2 / 3');
 dialog.emit('keydown',{key:'ArrowRight'});assert.equal(position.textContent,'3 / 3');assert.equal(next.disabled,true);
 next.emit('click');assert.equal(position.textContent,'3 / 3');
 dialog.emit('keydown',{key:'ArrowLeft'});assert.equal(position.textContent,'2 / 3');
-lang.value='ru';lang.emit('change');assert.equal(close.textContent,'Закрыть');assert.equal(prev.textContent,'← Назад');
+lang.value='ru';lang.emit('change');assert.equal(close.textContent,'×');assert.equal(close.attrs['aria-label'],'Закрыть');assert.equal(prev.textContent,'←');assert.equal(prev.attrs['aria-label'],'Предыдущее изображение');assert.equal(next.attrs['aria-label'],'Следующее изображение');
 close.emit('click');assert.equal(dialog.open,false);assert.equal(anchors[0].focused,true);
 anchors[1].emit('click',{ctrlKey:true});assert.equal(dialog.open,false);
 anchors[2].emit('click');assert.equal(position.textContent,'3 / 3');

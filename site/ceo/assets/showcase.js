@@ -19,18 +19,19 @@ const gallery=[...document.querySelectorAll('.gallery-open')];
 if(gallery.length&&typeof HTMLDialogElement!=='undefined'){
  const dialog=document.createElement('dialog');dialog.className='gallery-dialog experience-lightbox';dialog.setAttribute('aria-labelledby','experience-lightbox-title');
  const top=document.createElement('div');top.className='lightbox-top';const title=document.createElement('strong');title.className='lightbox-title';title.id='experience-lightbox-title';
- const close=document.createElement('button');close.type='button';close.className='demo-chip';top.append(title,close);
+ const close=document.createElement('button');close.type='button';close.className='demo-chip capsule capsule--secondary capsule--icon';top.append(title,close);
  const img=document.createElement('img');const desc=document.createElement('p');desc.className='lightbox-desc';
  const bottom=document.createElement('div');bottom.className='lightbox-bottom';const position=document.createElement('span');position.className='lightbox-position';position.setAttribute('aria-live','polite');
  const controls=document.createElement('div');controls.className='lightbox-next-prev';const prev=document.createElement('button'),next=document.createElement('button');
- [prev,next].forEach(b=>{b.type='button';b.className='demo-chip'});controls.append(prev,next);bottom.append(position,controls);dialog.append(top,img,desc,bottom);document.body.append(dialog);
+ [prev,next].forEach(b=>{b.type='button';b.className='demo-chip capsule capsule--secondary capsule--icon'});controls.append(prev,next);bottom.append(position,controls);dialog.append(top,img,desc,bottom);document.body.append(dialog);
  let opener=null,index=0;
  function update(){
   const a=gallery[index],figure=a.closest('figure'),image=a.querySelector('img');
   title.textContent=figure?.querySelector('figcaption strong')?.textContent||figure?.querySelector('figcaption')?.textContent||image.alt;
   desc.textContent=figure?.querySelector('.evidence-caption')?.textContent||'';
   img.src=a.href;img.alt=image.alt;position.textContent=(index+1)+' / '+gallery.length;
-  prev.textContent=pick(['← Previous','← Назад','← Oldingi']);next.textContent=pick(['Next →','Далее →','Keyingi →']);close.textContent=pick(['Close','Закрыть','Yopish']);
+  prev.textContent='←';next.textContent='→';close.textContent='×';
+  [[prev,pick(['Previous image','Предыдущее изображение','Oldingi rasm'])],[next,pick(['Next image','Следующее изображение','Keyingi rasm'])],[close,pick(['Close','Закрыть','Yopish'])]].forEach(([button,label])=>{button.setAttribute('aria-label',label);button.setAttribute('title',label)});
   prev.disabled=index===0;next.disabled=index===gallery.length-1;controls.hidden=gallery.length<2;
  }
  function move(delta){const target=index+delta;if(target<0||target>=gallery.length)return;index=target;update()}
