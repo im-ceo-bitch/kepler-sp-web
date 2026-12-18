@@ -1,0 +1,26 @@
+# Spyder CEO — Portfolio Upgrade 2.0 / Block 04: Business Conversion
+
+## Commercial flow
+- Every case has a direct **Discuss your project** CTA to the short enquiry, plus a detailed-brief link. Reference project and locale are preserved. The Research comparison links also route to the short enquiry with an allowlisted comparison reference.
+- Contact now starts with a short message and existing direct channels. The current four-step brief remains immediately below, with services, industry examples, commercial principles, FAQ and personal proposal access preserved.
+- Short enquiry: optional service and 700-character description; a localized preview shows exactly the message. WhatsApp opens a prefilled draft. Telegram copies that message and opens the configured chat; the visitor must paste and send it. If clipboard access is refused, the text is selected for manual copying. Direct links and phone are unchanged.
+- Transfer to the detailed brief on the same page preserves existing text, appends a distinct message, refuses overflow rather than truncating, and selects the requested service. The wizard returns to step one. Explicit valid service takes precedence over case suggestions; invalid project, service, comparison and proposal references are ignored.
+- Personal proposal viewer offers both contact paths, carrying only the opaque proposal reference, selected service and locale. Neither client identity, private proposal text nor access key is in the contact URL.
+- No intake backend, email sender, CRM, tracking or analytics added. The user must initiate and send any external communication themselves. Local forms do not persist personal data in the URL or local storage. Form drafts are reset on pagehide, not a claim of memory erasure. WhatsApp receiving the drafted URL and Telegram receiving pasted text are user-directed transfers to external services.
+
+## Sales-tool handoff (Sellbird / other authorized agent)
+After deployment, the static endpoint is https://ceo.spyder.ac/portfolio.json (fallback: https://spyder.ac/ceo/portfolio.json). The evidence feed has 8 public case records with localized summary, founder-described role, maturity, 24 engineering decisions, evidence and verification boundary, applicability, source links and commercial routes. The data and page claims are checked for exact correspondence; no private source archives, customer records, credentials or unpublished findings are included.
+
+Example approved workflow:
+1. Give your preferred sales tool the public portfolio evidence JSON and locally downloaded proposal draft template.
+2. Independently check the actual prospect/request and source links. Select only relevant cases; do not promote concept/source-reviewed items to a production guarantee. Write a draft in the required language with reviewed observations, hypotheses, proposed deliverables, acceptance criteria, timeline/price (or explicitly to discuss) and metrics. Do not invent client or performance data.
+3. In locally extracted repository, use `tools/ceo-proposals/index.html`. The new Import a sales draft panel downloads the version 1 JSON template, portfolio data, and imports the agent's draft. File limit is 256 KiB; unknown fields, invalid IDs, duplicate projects, non-HTTPS source URLs, malformed dates and oversized values are rejected. Trusted raster mockups must be attached separately (not embedded in the imported sales draft). Empty fields may be edited; the existing full proposal validator must pass before encryption.
+4. Import is an explicit replacement of editor fields only after input format validation. It is not a fact checker. Review every field, fill missing values, preview, then explicitly encrypt. Export only the authenticated AES-GCM envelope and keep its access key separately. No automatic publishing or outreach.
+5. Upload the generated encrypted proposal-only ZIP when no other update ZIP is pending, verify the hosted viewer and share the link and key using separately authorized channels. Never commit a plaintext prospect draft, key or private asset.
+
+This is a file-based handoff contract, not a live connector. Sellbird and any other sales agent have not been installed, configured, invoked, authenticated or modified in this block. A live connector would require the actual engine repository/configuration and approved accounts. No platform policies are bypassed.
+
+## Verification
+- `scripts/validate_ceo_commercial.py`: case-specific fast/detailed routes, static feed parity with all 8 public case pages, offline studio CSP preserved, input controls.
+- `scripts/test_ceo_commercial.cjs`: 11 tests, including all 8 case routes and 3 languages, service precedence, hostile route values, bounded/encoded WhatsApp URLs, note transfer, JSON format rejection, real AES-GCM round-trip of an imported draft, simulated DOM contact and editor behavior, clipboard rejection, proposal privacy and reset.
+- All previous case, proposal, monetary-policy and main-site validations pass. Tests use Node/standard Python. No working local Chromium executable was available; no visual Safari/mobile acceptance, live WhatsApp/Telegram delivery, external sales-tool integration or actual Cloudflare deployment was executed.

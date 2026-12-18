@@ -1,0 +1,679 @@
+{
+  "schema": "spyder-ceo-portfolio/v1",
+  "reviewed_on": "2026-12-18",
+  "owner_positioning": "Founder & Digital Product Architect",
+  "languages": [
+    "en",
+    "ru",
+    "uz"
+  ],
+  "portfolio_url": "https://ceo.spyder.ac/",
+  "instructions": {
+    "en": "Use only these reviewed facts and their verification boundaries. Do not infer production status, security certification, revenue, speed, customer outcomes or client attribution. Business applicability is a proposed pattern, not a delivered result for a new prospect. Verify the prospect independently; keep draft and approval separate. No sending or account integration is provided.",
+    "ru": "Используйте только проверенные факты вместе с границами проверки. Не выдумывайте production-статус, сертификацию, выручку, скорость, результаты клиентов или авторство. Применимость к бизнесу — предлагаемый подход, не результат для нового клиента. Проверяйте клиента отдельно; черновик и согласование разделены. Отправка и подключение аккаунтов не реализованы.",
+    "uz": "Faqat tekshirilgan faktlardan va ularning tekshiruv chegaralaridan foydalaning. Production holati, sertifikat, daromad, tezlik, mijoz natijalari yoki mualliflikni taxmin qilmang. Biznesga tatbiq — taklif etilgan usul, yangi mijoz uchun yetkazilgan natija emas. Mijozni alohida tekshiring; qoralama va tasdiqlash alohida. Yuborish yoki akkaunt ulanishi yo‘q."
+  },
+  "projects": [
+    {
+      "id": "iumrah",
+      "name": "iumrah",
+      "suggested_service": "platform",
+      "maturity": "source_reviewed",
+      "headline": {
+        "en": "From trip configuration to a verifiable booking",
+        "ru": "От конфигурации поездки к проверяемому бронированию",
+        "uz": "Safar konfiguratsiyasidan tekshiriladigan brongacha"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "Authoritative pricing",
+            "ru": "Авторитетный расчёт цены",
+            "uz": "Tasdiqlangan narx hisoblash"
+          },
+          "detail": {
+            "en": "The reviewed Swift client rejects a missing quote proof when creating a booking; a local-only quote path throws rather than silently providing a final price.",
+            "ru": "Изученный Swift-клиент отклоняет создание бронирования без подтверждения котировки; локальный расчёт возвращает ошибку вместо окончательной цены.",
+            "uz": "Ko‘rib chiqilgan Swift mijozida narx dalilisiz bron rad etiladi; mahalliy hisob yakuniy narx o‘rniga xato qaytaradi."
+          }
+        },
+        {
+          "title": {
+            "en": "Stable service snapshot",
+            "ru": "Устойчивый снимок услуг",
+            "uz": "Xizmatlarning barqaror nusxasi"
+          },
+          "detail": {
+            "en": "BookingDraftBuilder constructs snapshots for flight and hotel choices and carries the quote proof into the booking envelope.",
+            "ru": "BookingDraftBuilder формирует снимки перелётов и отелей и передаёт подтверждение котировки в структуру создания бронирования.",
+            "uz": "BookingDraftBuilder parvoz va mehmonxona tanlovlari nusxalarini tuzib, narx dalilini bron so‘roviga qo‘shadi."
+          }
+        },
+        {
+          "title": {
+            "en": "Separate product layers",
+            "ru": "Разделение слоёв продукта",
+            "uz": "Mahsulot qatlamlarini ajratish"
+          },
+          "detail": {
+            "en": "The native journey state, remote quote client and operations workspace have distinct responsibilities.",
+            "ru": "Состояние поездки в нативном клиенте, клиент удалённого расчёта и операционный интерфейс имеют разные обязанности.",
+            "uz": "Nativ safar holati, masofaviy narx mijozi va operatsion ish maydoni alohida vazifalarga ega."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "Reviewed Swift implementation: BookingDraftBuilder, RemotePackageEngineClient, PackageQuoteService and BookingStore. The public configurator and App Store listing were observed separately.",
+        "ru": "Изучены Swift-модули BookingDraftBuilder, RemotePackageEngineClient, PackageQuoteService и BookingStore. Публичный конфигуратор и карточка App Store проверены отдельно.",
+        "uz": "Swift modullari BookingDraftBuilder, RemotePackageEngineClient, PackageQuoteService va BookingStore ko‘rib chiqildi. Ochiq konfigurator va App Store sahifasi alohida kuzatildi."
+      },
+      "verification_boundary": {
+        "en": "Source review is not a native build, supplier confirmation or successful payment test.",
+        "ru": "Анализ исходников не является запуском нативной сборки, подтверждением поставщиков или проверкой успешного платежа.",
+        "uz": "Manba kodi tahlili nativ build, provayder tasdig‘i yoki muvaffaqiyatli to‘lov sinovi emas."
+      },
+      "business_applicability": {
+        "en": "For travel, commerce or service products: preserve configurable choices and keep the final transaction tied to server-validated data.",
+        "ru": "Для travel, торговли и сервисов: гибко менять состав заказа, сохраняя связь финальной операции с проверенными сервером данными.",
+        "uz": "Sayohat, savdo va xizmatlarda: buyurtma tarkibini moslashuvchan o‘zgartirish, yakuniy amalni server tekshirgan ma’lumotga bog‘lash."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/iumrah.html",
+      "experience_url": "https://ceo.spyder.ac/projects/iumrah.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/iumrah.html#technical",
+      "sources": [
+        "https://iumrah.app/generator",
+        "https://ceo.spyder.ac/projects/kepler-engine.html#technical"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=iumrah#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=iumrah#brief-builder",
+      "product_summary": {
+        "en": "A product for independent family Umrah, bringing flight, stay and local services into a single planning experience.",
+        "ru": "Продукт для самостоятельной семейной умры: перелёт, проживание и локальные услуги в едином сценарии планирования.",
+        "uz": "Mustaqil oilaviy umra uchun parvoz, turar joy va mahalliy xizmatlarni yagona rejalash jarayoniga birlashtiruvchi mahsulot."
+      },
+      "founder_described_role": {
+        "en": "Founder and product architect: product flow, client and operator experiences, package configuration and service integration design.",
+        "ru": "Основатель и архитектор продукта: сценарии, интерфейсы клиента и оператора, конфигурация пакетов и проектирование интеграций.",
+        "uz": "Asoschi va mahsulot arxitektori: ssenariylar, mijoz va operator interfeyslari, paket konfiguratsiyasi va integratsiyalar dizayni."
+      }
+    },
+    {
+      "id": "iumrah-business",
+      "name": "iumrah Business",
+      "suggested_service": "platform",
+      "maturity": "source_reviewed",
+      "headline": {
+        "en": "A booking is an operational lifecycle",
+        "ru": "Бронирование — это операционный цикл",
+        "uz": "Bron — operatsion hayot sikli"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "Explicit lifecycle",
+            "ru": "Явный жизненный цикл",
+            "uz": "Aniq hayot sikli"
+          },
+          "detail": {
+            "en": "BookingsView filters availability check, payment, confirmations, ready-to-travel and other states rather than treating every booking the same.",
+            "ru": "BookingsView фильтрует проверку наличия, оплату, подтверждение, готовность к поездке и другие состояния вместо единого статуса для всех заказов.",
+            "uz": "BookingsView mavjudlikni tekshirish, to‘lov, tasdiq, safarga tayyorlik va boshqa holatlarni filtrlaydi."
+          }
+        },
+        {
+          "title": {
+            "en": "One detailed workspace",
+            "ru": "Единая подробная карточка",
+            "uz": "Bitta batafsil ish maydoni"
+          },
+          "detail": {
+            "en": "BookingDetailView presents outbound and return flights, Makkah and Madinah stays, guide assignment and operational controls as separate components.",
+            "ru": "BookingDetailView отображает перелёты туда и обратно, проживание в Мекке и Медине, назначение гида и операционные контролы отдельными компонентами.",
+            "uz": "BookingDetailView borish va qaytish parvozlari, Makka va Madina mehmonxonalari, gid tayinlash va operatsion boshqaruvni alohida komponentlarda ko‘rsatadi."
+          }
+        },
+        {
+          "title": {
+            "en": "Controlled next action",
+            "ru": "Контроль следующего действия",
+            "uz": "Keyingi amal nazorati"
+          },
+          "detail": {
+            "en": "The detail view checks missing services, payment, traveler data and documents before enabling relevant next-stage actions; the API client also exposes offer operations.",
+            "ru": "Карточка проверяет недостающие услуги, оплату, данные пассажиров и документы перед переходом на соответствующий этап; API-клиент также содержит операции с предложениями.",
+            "uz": "Kartochka tegishli bosqichga o‘tishdan oldin yetishmayotgan xizmatlar, to‘lov, yo‘lovchi ma’lumotlari va hujjatlarni tekshiradi; API mijozida taklif amallari ham bor."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "Reviewed SwiftUI source: BookingsView, BookingDetailView and APIClient+Offers. The project snapshot includes the status filters, operational gates and offer request methods.",
+        "ru": "Изучены SwiftUI-исходники BookingsView, BookingDetailView и APIClient+Offers. В снимке проекта присутствуют статусные фильтры, условия переходов и методы работы с предложениями.",
+        "uz": "SwiftUI manbalari BookingsView, BookingDetailView va APIClient+Offers ko‘rib chiqildi. Holat filtrlari, o‘tish shartlari va taklif so‘rov usullari mavjud."
+      },
+      "verification_boundary": {
+        "en": "No native execution, production operator account or end-to-end service fulfillment was verified.",
+        "ru": "Нативный запуск, рабочий аккаунт оператора и сквозное исполнение услуг не проверялись.",
+        "uz": "Nativ ishga tushirish, operatorning ishchi akkaunti yoki xizmatlarning to‘liq bajarilishi tekshirilmadi."
+      },
+      "business_applicability": {
+        "en": "Apply the same model to CRM, service fulfillment and internal tools where staff need actionable status, not just records.",
+        "ru": "Та же модель подходит CRM, сервисным операциям и внутренним системам, где сотрудникам необходимы действия по статусу, а не только записи.",
+        "uz": "Bu model CRM, xizmat operatsiyalari va xodimlarga faqat yozuv emas, holatga mos amal kerak bo‘lgan ichki tizimlarga mos."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/iumrah-business.html",
+      "experience_url": "https://ceo.spyder.ac/projects/iumrah-business.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/iumrah-business.html#technical",
+      "sources": [
+        "https://ceo.spyder.ac/projects/iumrah.html#technical",
+        "https://ceo.spyder.ac/projects/kepler-engine.html#technical"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=iumrah-business#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=iumrah-business#brief-builder",
+      "product_summary": {
+        "en": "An operator-side product within iumrah: customer requests, booking lifecycle, document readiness and service coordination.",
+        "ru": "Операторский продукт iumrah: заявки, жизненный цикл бронирования, готовность документов и координация услуг.",
+        "uz": "iumrah operator mahsuloti: mijoz so‘rovlari, bron jarayoni, hujjatlar tayyorligi va xizmatlarni muvofiqlashtirish."
+      },
+      "founder_described_role": {
+        "en": "Founder and product architect: operator workflows, CRM information architecture, native iOS experience and coordination with the booking backend.",
+        "ru": "Основатель и архитектор: рабочие процессы операторов, структура CRM, нативный iOS-интерфейс и взаимодействие с сервером бронирований.",
+        "uz": "Asoschi va arxitektor: operator jarayonlari, CRM axborot arxitekturasi, nativ iOS tajribasi va bron serveri bilan bog‘lanish."
+      }
+    },
+    {
+      "id": "kepler-engine",
+      "name": "Kepler Engine",
+      "suggested_service": "platform",
+      "maturity": "source_reviewed",
+      "headline": {
+        "en": "Separate orchestration from transaction validation",
+        "ru": "Оркестрация отдельно от проверки транзакции",
+        "uz": "Orkestratsiya tranzaksiya tekshiruvidan alohida"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "Domain separation",
+            "ru": "Разделение доменной логики",
+            "uz": "Domen mantiqini ajratish"
+          },
+          "detail": {
+            "en": "The Rust update separates itinerary construction from booking quote verification and HTTP integration.",
+            "ru": "Rust-обновление разделяет построение маршрута, проверку котировки бронирования и HTTP-интеграцию.",
+            "uz": "Rust yangilanishi marshrut qurish, bron narxini tekshirish va HTTP integratsiyasini ajratadi."
+          }
+        },
+        {
+          "title": {
+            "en": "Reject mismatched contracts",
+            "ru": "Отклонение несогласованных контрактов",
+            "uz": "Mos kelmagan shartnomalarni rad etish"
+          },
+          "detail": {
+            "en": "The quote gateway calls booking quote assertions and rejects inconsistent requests; a demo quote is explicitly not bookable.",
+            "ru": "Шлюз вызывает проверки соответствия бронирования котировке и отклоняет несогласованные запросы; демо-котировка явно не допускается к бронированию.",
+            "uz": "Shlyuz bronning narxga mosligini tekshiradi va nomuvofiq so‘rovlarni rad etadi; demo narx bron uchun yaroqli emas."
+          }
+        },
+        {
+          "title": {
+            "en": "Parity fixtures",
+            "ru": "Фикстуры совместимости",
+            "uz": "Moslik test namunalari"
+          },
+          "detail": {
+            "en": "The pricing module contains contract and room-approval oracle tests referencing expected fixtures, supporting migration parity checks.",
+            "ru": "В модуле pricing присутствуют тесты-оракулы контракта и согласования номеров с ожидаемыми фикстурами для проверки совместимости при миграции.",
+            "uz": "Pricing modulida migratsiya mosligini tekshirish uchun shartnoma va xona tasdig‘i bo‘yicha kutilgan namunalarga asoslangan testlar bor."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "Reviewed Rust update: itinerary, booking_quote and quote_gateway_http modules; contract fixtures are referenced in test code. Separately, the public browser sandbox completed 8/8 simulated steps.",
+        "ru": "Изучено Rust-обновление: модули itinerary, booking_quote и quote_gateway_http; в тестовом коде есть ссылки на фикстуры контракта. Отдельно публичное браузерное демо завершило 8/8 имитационных шагов.",
+        "uz": "Rust yangilanishidagi itinerary, booking_quote va quote_gateway_http modullari ko‘rib chiqildi; test kodida shartnoma namunalari bor. Alohida ochiq brauzer demosida 8/8 simulyatsiya qadami yakunlandi."
+      },
+      "verification_boundary": {
+        "en": "The inspected archive is an update overlay, not a deployed service; the Rust tests were not executed here. Sandbox completion is not proof of live integrations or throughput.",
+        "ru": "Изученный архив — обновление, а не развёрнутый сервис; Rust-тесты здесь не запускались. Завершение демо не доказывает рабочие интеграции или пропускную способность.",
+        "uz": "Ko‘rilgan arxiv — yangilanish, ishga tushirilgan servis emas; Rust testlari bu yerda bajarilmadi. Demo yakuni jonli integratsiya yoki unumdorlik dalili emas."
+      },
+      "business_applicability": {
+        "en": "For multi-provider platforms: isolate business rules, make contracts testable and reduce ambiguity between a quote and the final order.",
+        "ru": "Для платформ с несколькими провайдерами: изолировать правила бизнеса, сделать контракты тестируемыми и уменьшить расхождения между котировкой и заказом.",
+        "uz": "Ko‘p provayderli platformalar uchun: biznes qoidalarini ajratish, shartnomalarni testlanadigan qilish va narx bilan yakuniy buyurtma o‘rtasidagi noaniqlikni kamaytirish."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/kepler-engine.html",
+      "experience_url": "https://ceo.spyder.ac/projects/kepler-engine.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/kepler-engine.html#technical",
+      "sources": [
+        "https://iumrah.app/package-engine-system"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=kepler-engine#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=kepler-engine#brief-builder",
+      "product_summary": {
+        "en": "The evolving backend architecture behind iumrah, separating travel-package composition, service data and booking logic from the native client.",
+        "ru": "Развиваемая серверная архитектура iumrah: формирование пакетов, данные услуг и бизнес-логика бронирования отдельно от нативного клиента.",
+        "uz": "iumrah ortidagi rivojlanayotgan server arxitekturasi: paketlar, xizmat ma’lumotlari va bron mantiqi nativ mijozdan ajratiladi."
+      },
+      "founder_described_role": {
+        "en": "Founder and architect of the Rust migration, package-engine boundaries, data contracts and payment orchestration design.",
+        "ru": "Основатель и архитектор миграции на Rust, границ движка пакетов, контрактов данных и проектирования платежной оркестрации.",
+        "uz": "Rust migratsiyasi, paket dvigateli chegaralari, ma’lumot shartnomalari va to‘lov orkestratsiyasi dizayni asoschisi va arxitektori."
+      }
+    },
+    {
+      "id": "kelvin",
+      "name": "Kelvin Passwords",
+      "suggested_service": "ai",
+      "maturity": "published_design",
+      "headline": {
+        "en": "Intelligence with a deliberate secret boundary",
+        "ru": "Интеллект с осознанной границей доступа к секретам",
+        "uz": "Sirlar uchun aniq chegaraga ega intellekt"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "Discovery, not disclosure",
+            "ru": "Поиск, а не раскрытие",
+            "uz": "Qidiruv, oshkor qilish emas"
+          },
+          "detail": {
+            "en": "The public Playground demonstrates locating a fictional work account while keeping its protected value hidden.",
+            "ru": "Публичный Playground демонстрирует поиск вымышленного рабочего аккаунта, сохраняя защищённое значение скрытым.",
+            "uz": "Ochiq Playground xayoliy ish akkauntini topishni ko‘rsatadi, himoyalangan qiymat yashirin qoladi."
+          }
+        },
+        {
+          "title": {
+            "en": "Local-first trust model",
+            "ru": "Local-first модель доверия",
+            "uz": "Local-first ishonch modeli"
+          },
+          "detail": {
+            "en": "Published design places protected values in the device-side Vault and separates them from conversational intelligence.",
+            "ru": "Опубликованная концепция помещает защищённые значения в Vault на устройстве и отделяет их от диалогового интеллекта.",
+            "uz": "Nashr qilingan konsepsiya himoyalangan qiymatlarni qurilmadagi Vaultga joylaydi va suhbat intellektidan ajratadi."
+          }
+        },
+        {
+          "title": {
+            "en": "Verify before making claims",
+            "ru": "Проверять до заявления гарантий",
+            "uz": "Kafolat aytishdan oldin tekshirish"
+          },
+          "detail": {
+            "en": "The design requires implementation and independent testing of data flows, storage and authentication before any security guarantee.",
+            "ru": "До заявлений о гарантиях необходимы реализация и независимая проверка потоков данных, хранения и аутентификации.",
+            "uz": "Xavfsizlik kafolatidan oldin ma’lumot oqimlari, saqlash va autentifikatsiyani amalga oshirish hamda mustaqil tekshirish kerak."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "Observed the published Playground and reviewed the public Trust page; evidence covers the visible example and documented design.",
+        "ru": "Проверены публичный Playground и открытая страница Trust; доказательная база охватывает видимый пример и описанную концепцию.",
+        "uz": "Ochiq Playground va Trust sahifasi ko‘rib chiqildi; dalillar ko‘rinadigan namuna va hujjatlashtirilgan konsepsiyani qamrab oladi."
+      },
+      "verification_boundary": {
+        "en": "No native Vault, model access controls or cryptographic implementation was inspected in this portfolio review. No independent audit is claimed.",
+        "ru": "В этом аудите портфолио не исследовались нативный Vault, контроль доступа модели и криптографическая реализация. Независимый аудит не заявлен.",
+        "uz": "Ushbu portfolio tahlilida nativ Vault, modelga kirish nazorati yoki kriptografik amalga oshirish tekshirilmadi. Mustaqil audit da’vo qilinmaydi."
+      },
+      "business_applicability": {
+        "en": "For products handling sensitive information: design explicit data boundaries and make user-visible discovery distinct from privileged secret access.",
+        "ru": "Для продуктов с чувствительными данными: проектировать явные границы данных и отделять пользовательский поиск от привилегированного доступа к секретам.",
+        "uz": "Maxfiy ma’lumotli mahsulotlarda: aniq ma’lumot chegaralarini loyihalash va foydalanuvchi qidiruvini sirga imtiyozli kirishdan ajratish."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/kelvin.html",
+      "experience_url": "https://ceo.spyder.ac/projects/kelvin.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/kelvin.html#technical",
+      "sources": [
+        "https://kelvin.ac/playground",
+        "https://kelvin.ac/trust.html"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=kelvin#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=kelvin#brief-builder",
+      "product_summary": {
+        "en": "A native personal intelligence product designed around easier storage and retrieval of private information.",
+        "ru": "Нативный персональный ИИ для удобного сохранения и поиска конфиденциальной информации.",
+        "uz": "Maxfiy ma’lumotni qulay saqlash va topish uchun nativ shaxsiy AI."
+      },
+      "founder_described_role": {
+        "en": "Founder and product architect: native experience, vault interaction, conversational retrieval and the public trust experience.",
+        "ru": "Основатель и архитектор: нативный UX, взаимодействие с Vault, диалоговый поиск и публичная презентация безопасности.",
+        "uz": "Asoschi va arxitektor: nativ UX, ombor bilan ishlash, suhbat orqali qidiruv va xavfsizlik taqdimoti."
+      }
+    },
+    {
+      "id": "spyder",
+      "name": "Spyder Chain",
+      "suggested_service": "platform",
+      "maturity": "published_design",
+      "headline": {
+        "en": "Monetary rules as verifiable data",
+        "ru": "Денежная политика как проверяемые данные",
+        "uz": "Pul siyosati tekshiriladigan ma’lumot sifatida"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "One reference schedule",
+            "ru": "Один эталонный график",
+            "uz": "Bitta etalon jadval"
+          },
+          "detail": {
+            "en": "The portfolio presents the 15 annual reward budgets and validates each against the exact M-01 atomic-unit reference, avoiding separate rounded marketing numbers.",
+            "ru": "Портфолио показывает 15 годовых бюджетов вознаграждений и сверяет каждый с эталоном M-01 в точных атомарных единицах, без отдельных округлённых рекламных цифр.",
+            "uz": "Portfolio 15 yillik mukofot budjetini taqdim etadi va har birini M-01 etalonidagi aniq atom birliklari bilan tekshiradi, alohida yaxlitlangan reklama raqamlarisiz."
+          }
+        },
+        {
+          "title": {
+            "en": "Supply invariants",
+            "ru": "Инварианты эмиссии",
+            "uz": "Emissiya invariantlari"
+          },
+          "detail": {
+            "en": "Repository validation checks annual rewards sum to the validator reserve, and genesis plus reserve equals maximum supply.",
+            "ru": "Валидация репозитория проверяет, что сумма годовых вознаграждений равна резерву валидаторов, а genesis плюс резерв — максимальной эмиссии.",
+            "uz": "Repozitoriy validatsiyasi yillik mukofotlar yig‘indisi validator rezerviga, genesis va rezerv yig‘indisi maksimal emissiyaga tengligini tekshiradi."
+          }
+        },
+        {
+          "title": {
+            "en": "Activation is separate",
+            "ru": "Активация отделена",
+            "uz": "Faollashtirish alohida"
+          },
+          "detail": {
+            "en": "The reference policy explicitly keeps activation disabled; illustrative economics must not be mistaken for live issuance.",
+            "ru": "В эталонной политике активация явно отключена; иллюстрация экономики не должна восприниматься как действующая эмиссия.",
+            "uz": "Etalon siyosatda faollashtirish aniq o‘chirilgan; iqtisodiyot namunasini jonli emissiya deb tushunmaslik kerak."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "Public whitepaper and economy page; local monetary-policy.json and portfolio invariant checks for all 15 annual reward values.",
+        "ru": "Публичные whitepaper и страница экономики; локальный monetary-policy.json и проверка инвариантов портфолио для всех 15 годовых значений.",
+        "uz": "Ochiq whitepaper va iqtisodiyot sahifasi; mahalliy monetary-policy.json va barcha 15 yillik qiymat uchun portfolio invariant tekshiruvi."
+      },
+      "verification_boundary": {
+        "en": "This verifies the presentation and reference policy, not mainnet operation, consensus, validator security or actual issuance.",
+        "ru": "Проверяются представление и эталонная политика, а не работа mainnet, консенсус, безопасность валидаторов или фактическая эмиссия.",
+        "uz": "Bu taqdimot va etalon siyosat tekshiruvi, mainnet ishlashi, konsensus, validator xavfsizligi yoki haqiqiy emissiya emas."
+      },
+      "business_applicability": {
+        "en": "For regulated or rules-driven systems: treat important policy as structured data, validate invariants and distinguish planned state from actual state.",
+        "ru": "Для регулируемых и основанных на правилах систем: хранить политику структурированно, проверять инварианты и различать проектное и фактическое состояние.",
+        "uz": "Qoidalar asosidagi tizimlarda: siyosatni tuzilmali ma’lumot sifatida saqlash, invariantlarni tekshirish va reja bilan haqiqiy holatni ajratish."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/spyder.html",
+      "experience_url": "https://ceo.spyder.ac/projects/spyder.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/spyder.html#technical",
+      "sources": [
+        "https://spyder.ac/whitepaper-policy.html",
+        "https://spyder.ac/#economy"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=spyder#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=spyder#brief-builder",
+      "product_summary": {
+        "en": "An independent network research project, monetary specification and administrative tooling.",
+        "ru": "Исследовательский проект независимой сети, денежная спецификация и административные инструменты.",
+        "uz": "Mustaqil tarmoq tadqiqoti, pul spetsifikatsiyasi va boshqaruv vositalari."
+      },
+      "founder_described_role": {
+        "en": "Founder and system architect: monetary policy design, administrative workflows, public documentation and product experience.",
+        "ru": "Основатель и системный архитектор: проектирование денежной политики, административных сценариев, документации и интерфейсов.",
+        "uz": "Asoschi va tizim arxitektori: pul siyosati, boshqaruv ssenariylari, hujjatlar va interfeyslarni loyihalash."
+      }
+    },
+    {
+      "id": "spyder-messenger",
+      "name": "Spyder Messenger",
+      "suggested_service": "app",
+      "maturity": "prototype_design_target",
+      "headline": {
+        "en": "Identity and delivery are distinct contracts",
+        "ru": "Идентификация и доставка — разные контракты",
+        "uz": "Identifikatsiya va yetkazish — alohida shartnomalar"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "Independent identity layer",
+            "ru": "Независимый слой ID",
+            "uz": "Mustaqil ID qatlami"
+          },
+          "detail": {
+            "en": "The intended onboarding separates the creation of user and device identity from the network path used for a conversation.",
+            "ru": "Целевой онбординг отделяет создание ID пользователя и устройства от сетевого пути конкретного диалога.",
+            "uz": "Maqsadli onboarding foydalanuvchi va qurilma ID yaratishni suhbatning tarmoq yo‘lidan ajratadi."
+          }
+        },
+        {
+          "title": {
+            "en": "Multiple delivery paths",
+            "ru": "Несколько путей доставки",
+            "uz": "Bir nechta yetkazish yo‘li"
+          },
+          "detail": {
+            "en": "The proposed architecture describes direct connectivity, relay and deferred delivery as separate conditions, not as interchangeable guarantees.",
+            "ru": "Целевая архитектура описывает прямое соединение, relay и отложенную доставку как разные условия, а не взаимозаменяемые гарантии.",
+            "uz": "Taklif etilgan arxitektura bevosita ulanish, relay va kechiktirilgan yetkazishni turli shartlar sifatida tasvirlaydi, o‘zaro almashinuvchi kafolatlar emas."
+          }
+        },
+        {
+          "title": {
+            "en": "Explicit user feedback",
+            "ru": "Явная обратная связь",
+            "uz": "Aniq foydalanuvchi fikri"
+          },
+          "detail": {
+            "en": "The design calls for pending, delivered and recovery states to communicate what is known about a message, even if connectivity changes.",
+            "ru": "Концепция предусматривает состояния ожидания, доставки и восстановления, чтобы пользователь знал состояние сообщения даже при изменении соединения.",
+            "uz": "Konsepsiyada ulanish o‘zgarganda ham xabar holatini bildiruvchi kutish, yetkazish va tiklash holatlari ko‘zda tutilgan."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "The published Spyder Network page identifies Messenger and ID as concepts. The delivery design is founder-described scope, not independently reviewed source.",
+        "ru": "Публичная страница Spyder Network обозначает Messenger и ID как концепции. Архитектура доставки — заявленный основателем объём, а не независимо изученный исходный код.",
+        "uz": "Ochiq Spyder Network sahifasi Messenger va IDni konsepsiya sifatida belgilaydi. Yetkazish arxitekturasi asoschi ta’riflagan doira, mustaqil ko‘rilgan manba kodi emas."
+      },
+      "verification_boundary": {
+        "en": "No message exchange, relay, delivery reliability, encryption or production availability was tested in this review.",
+        "ru": "Обмен сообщениями, relay, надёжность доставки, шифрование и production-доступность в этом аудите не проверялись.",
+        "uz": "Bu tahlilda xabar almashish, relay, yetkazish ishonchliligi, shifrlash yoki production mavjudligi sinovdan o‘tkazilmadi."
+      },
+      "business_applicability": {
+        "en": "For messaging or collaboration tools: separate identity, transport and user-visible state, then test realistic offline and reconnect scenarios.",
+        "ru": "Для мессенджеров и инструментов совместной работы: разделить идентичность, транспорт и видимое состояние, затем проверять офлайн и переподключение.",
+        "uz": "Messenjer va hamkorlik vositalarida: identifikatsiya, transport va ko‘rinadigan holatni ajratish, so‘ng offline va qayta ulanishni sinash."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/spyder-messenger.html",
+      "experience_url": "https://ceo.spyder.ac/projects/spyder-messenger.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/spyder-messenger.html#technical",
+      "sources": [
+        "https://spyder.ac/network"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=spyder-messenger#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=spyder-messenger#brief-builder",
+      "product_summary": {
+        "en": "A native communication product in development within the Spyder ecosystem, with a digital identity, private communication and a layered delivery architecture.",
+        "ru": "Разрабатываемый нативный продукт коммуникации в экосистеме Spyder: цифровая идентичность, приватное общение и многоуровневая архитектура доставки.",
+        "uz": "Spyder ekotizimidagi rivojlanayotgan nativ aloqa mahsuloti: raqamli identifikatsiya, maxfiy aloqa va qatlamli yetkazish arxitekturasi."
+      },
+      "founder_described_role": {
+        "en": "Founder and product architect: native messaging experience, onboarding, identity model and delivery architecture.",
+        "ru": "Основатель и архитектор: нативный мессенджер, онбординг, модель идентичности и архитектура доставки.",
+        "uz": "Asoschi va arxitektor: nativ messenjer, onboarding, identifikatsiya modeli va yetkazish arxitekturasi."
+      }
+    },
+    {
+      "id": "showroom",
+      "name": "Auto Sale Umar",
+      "suggested_service": "website",
+      "maturity": "source_reviewed",
+      "headline": {
+        "en": "One catalogue across showroom and mobile",
+        "ru": "Один каталог для шоурума и телефона",
+        "uz": "Avtosalon va telefon uchun bitta katalog"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "Recoverable presentation",
+            "ru": "Восстанавливаемая витрина",
+            "uz": "Tiklanadigan vitrina"
+          },
+          "detail": {
+            "en": "The React display page stores a catalogue cache in local storage, periodically fetches current catalogue data and compares signatures before updating.",
+            "ru": "React-страница display сохраняет кэш каталога в localStorage, периодически загружает актуальные данные и сравнивает сигнатуры перед обновлением.",
+            "uz": "React display sahifasi katalog keshini localStorage’da saqlaydi, davriy yangi ma’lumotni oladi va yangilashdan oldin imzolarni solishtiradi."
+          }
+        },
+        {
+          "title": {
+            "en": "Cross-device continuity",
+            "ru": "Переход между устройствами",
+            "uz": "Qurilmalararo davomiylik"
+          },
+          "detail": {
+            "en": "The display source constructs product URL and QR links, allowing the browsing path to continue on a phone.",
+            "ru": "Исходник витрины формирует URL карточки авто и QR-ссылки, чтобы сценарий просмотра мог продолжиться на телефоне.",
+            "uz": "Vitrina manbasi avtomobil kartochkasi URL va QR havolalarini tuzadi, ko‘rish jarayoni telefonda davom etishi mumkin."
+          }
+        },
+        {
+          "title": {
+            "en": "Separate public and staff actions",
+            "ru": "Разделение публичных и служебных действий",
+            "uz": "Ochiq va xodim amallarini ajratish"
+          },
+          "detail": {
+            "en": "The visits API contains a public POST handler; list and update handlers require a staff authorization check.",
+            "ru": "В API визитов есть публичный POST-обработчик; получение списка и обновление используют проверку авторизации сотрудника.",
+            "uz": "Tashrif API’da ochiq POST handler bor; ro‘yxat olish va yangilash xodim avtorizatsiyasini tekshiradi."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "Reviewed web source: React display page and Cloudflare Pages-style catalogue and visits handlers. The live storefront and visit selection UI were observed separately.",
+        "ru": "Изучены веб-исходники: React-страница display и обработчики catalogue/visits в стиле Cloudflare Pages. Отдельно проверены публичная витрина и интерфейс выбора визита.",
+        "uz": "Veb manbalari: React display sahifasi va Cloudflare Pages uslubidagi catalogue/visits handlerlari ko‘rib chiqildi. Ochiq vitrina va tashrif tanlash interfeysi alohida kuzatildi."
+      },
+      "verification_boundary": {
+        "en": "No real visit was created; the current live catalogue was empty during review. TV runtime, authorization effectiveness and production sync were not independently tested.",
+        "ru": "Реальная запись не создавалась; при проверке публичный каталог был пуст. Работа на ТВ, эффективность авторизации и синхронизация в production независимо не проверялись.",
+        "uz": "Haqiqiy tashrif yaratilmadi; tahlil vaqtida ochiq katalog bo‘sh edi. TV ishlashi, avtorizatsiya samaradorligi va production sinxronlash mustaqil sinovdan o‘tmadi."
+      },
+      "business_applicability": {
+        "en": "For retail and showrooms: share a data source between displays and mobile journeys, cache gracefully and give staff a distinct management interface.",
+        "ru": "Для розницы и шоурумов: общий источник данных для экранов и мобильного сценария, кэширование и отдельное пространство управления для сотрудников.",
+        "uz": "Chakana savdo va avtosalonlarda: ekran va mobil jarayon uchun umumiy manba, kesh va xodimlarga alohida boshqaruv maydoni."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/showroom.html",
+      "experience_url": "https://ceo.spyder.ac/projects/showroom.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/showroom.html#technical",
+      "sources": [
+        "https://autosaleumar.com/",
+        "https://autosaleumar.com/booking/"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=showroom#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=showroom#brief-builder",
+      "product_summary": {
+        "en": "Public automotive storefront and visit interface, with a separately labelled illustrative showroom workflow.",
+        "ru": "Публичная автомобильная витрина и интерфейс записи, плюс отдельно обозначенный демонстрационный сценарий шоурума.",
+        "uz": "Ochiq avtomobil vitrinasi va tashrif interfeysi, alohida belgilangan avtosalon namuna ssenariysi bilan."
+      },
+      "founder_described_role": {
+        "en": "Proposed design and engineering scope: screen mode, responsive catalogue, vehicle detail and enquiry handoff.",
+        "ru": "Предлагаемый объём дизайна и разработки: экранный режим, адаптивный каталог, карточка автомобиля и передача заявки.",
+        "uz": "Taklif etilgan dizayn va ishlab chiqish hajmi: ekran rejimi, moslashuvchan katalog, avtomobil kartasi va so‘rov uzatish."
+      }
+    },
+    {
+      "id": "spector",
+      "name": "Spector",
+      "suggested_service": "app",
+      "maturity": "prototype_design_target",
+      "headline": {
+        "en": "Control intent is not hardware execution",
+        "ru": "Команда интерфейса — не выполнение на оборудовании",
+        "uz": "Interfeys buyrug‘i uskunada bajarildi degani emas"
+      },
+      "engineering_decisions": [
+        {
+          "title": {
+            "en": "Responsive simulated state",
+            "ru": "Отзывчивое имитационное состояние",
+            "uz": "Tezkor simulyatsiya holati"
+          },
+          "detail": {
+            "en": "The original browser concept lets a visitor change temperature, lighting and mode to inspect interaction patterns.",
+            "ru": "Оригинальный браузерный концепт позволяет менять температуру, освещение и режим для оценки сценариев взаимодействия.",
+            "uz": "Asl brauzer konsepti o‘zaro aloqa usullarini ko‘rish uchun harorat, yoritish va rejimni o‘zgartirishga imkon beradi."
+          }
+        },
+        {
+          "title": {
+            "en": "Abstract control intent",
+            "ru": "Абстракция команды",
+            "uz": "Buyruq abstraksiyasi"
+          },
+          "detail": {
+            "en": "For future implementation, the interface should express a requested control change independently of model-specific hardware integration.",
+            "ru": "В будущей реализации интерфейс должен выражать запрошенное изменение независимо от интеграции оборудования конкретной модели.",
+            "uz": "Kelajakdagi amalga oshirishda interfeys so‘ralgan o‘zgarishni muayyan model uskunasi integratsiyasidan mustaqil ifodalashi kerak."
+          }
+        },
+        {
+          "title": {
+            "en": "Require actual feedback",
+            "ru": "Требовать фактический ответ",
+            "uz": "Haqiqiy javobni talab qilish"
+          },
+          "detail": {
+            "en": "A future hardware integration must distinguish requested, acknowledged, failed and unknown state; the prototype does not establish these vehicle-level properties.",
+            "ru": "Будущая интеграция должна различать запрошенное, подтверждённое, ошибочное и неизвестное состояние; прототип не подтверждает эти свойства уровня автомобиля.",
+            "uz": "Kelajakdagi integratsiya so‘ralgan, tasdiqlangan, xato va noma’lum holatlarni ajratishi kerak; prototip avtomobil darajasidagi xususiyatlarni tasdiqlamaydi."
+          }
+        }
+      ],
+      "observed_evidence": {
+        "en": "Original browser prototype and existing walkthrough recording; the interaction is observable in the portfolio demo.",
+        "ru": "Оригинальный браузерный прототип и имеющаяся видеодемонстрация; взаимодействие можно увидеть в демо портфолио.",
+        "uz": "Asl brauzer prototipi va mavjud video namoyish; o‘zaro aloqa portfolio demosida ko‘rinadi."
+      },
+      "verification_boundary": {
+        "en": "No vehicle ECU, CAN integration, safety certification, driver-distraction assessment or hardware latency was verified.",
+        "ru": "ECU автомобиля, CAN-интеграция, сертификация безопасности, оценка отвлечения водителя и аппаратная задержка не проверялись.",
+        "uz": "Avtomobil ECU, CAN integratsiyasi, xavfsizlik sertifikati, haydovchi e’tibori yoki apparat kechikishi tekshirilmadi."
+      },
+      "business_applicability": {
+        "en": "For connected devices and embedded interfaces: validate interaction patterns first; distinguish requested actions from verified physical device state.",
+        "ru": "Для подключённых устройств и встроенных интерфейсов: сначала проверять сценарии взаимодействия, отличая запрошенное действие от подтверждённого состояния физического устройства.",
+        "uz": "Ulangan qurilmalar va ichki interfeyslarda: avval aloqa ssenariylarini tekshirish, so‘ralgan amalni fizik qurilmaning tasdiqlangan holatidan ajratish."
+      },
+      "case_url": "https://ceo.spyder.ac/projects/spector.html",
+      "experience_url": "https://ceo.spyder.ac/projects/spector.html#experience",
+      "technical_url": "https://ceo.spyder.ac/projects/spector.html#technical",
+      "sources": [
+        "https://ceo.spyder.ac/projects/spector.html#demo"
+      ],
+      "contact_url": "https://ceo.spyder.ac/?project=spector#quick-contact",
+      "brief_url": "https://ceo.spyder.ac/?project=spector#brief-builder",
+      "product_summary": {
+        "en": "A concept for a coherent automotive software experience, focused on controls, information hierarchy and interaction.",
+        "ru": "Концепция целостного автомобильного программного опыта: управление, иерархия информации и взаимодействие.",
+        "uz": "Boshqaruv, axborot ierarxiyasi va o‘zaro ta’sirga yo‘naltirilgan avtomobil dasturiy tajribasi konsepsiyasi."
+      },
+      "founder_described_role": {
+        "en": "Concept author and product architect: visual language, interaction model and exploration of independent automotive software.",
+        "ru": "Автор концепции и архитектор: визуальный язык, модель взаимодействия и исследование независимого автомобильного ПО.",
+        "uz": "Konsepsiya muallifi va arxitektor: vizual til, o‘zaro ta’sir modeli va mustaqil avtomobil dasturini o‘rganish."
+      }
+    }
+  ]
+}

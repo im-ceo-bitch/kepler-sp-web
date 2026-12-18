@@ -11,7 +11,7 @@ for(const b of topics)b.addEventListener('click',()=>{topic=b.dataset.topic;redr
 for(const b of focuses)b.addEventListener('click',()=>{focus=b.dataset.focus;redraw();syncURL()});
 // Add the selected comparison to the existing local brief without storing or sending personal data.
 const lang=document.querySelector('#lang'),context=document.querySelector('#brief-context');
-function briefContext(){const p=new URLSearchParams(location.search);if(!p.has('project')||!allowed.has(p.get('compare'))||!context)return;const b=topics.find(x=>x.dataset.topic===p.get('compare'));if(!b)return;const label=b.querySelector('span').textContent;const l=document.documentElement.lang;const title={en:'Comparison reference: ',ru:'Сравнение-ориентир: ',uz:'Taqqoslash namunasi: '}[l]||'Comparison reference: ';context.hidden=false;context.textContent=title+label;}
+function briefContext(){const c=window.CommercialCore.context(location.search);if(!c.project||!context)return;const parts=window.CommercialCore.localizedContext({...c,proposal:''},document.documentElement.lang);context.hidden=false;context.textContent=parts.join(' · ');}
 briefContext();lang?.addEventListener('change',briefContext);
 // Keep existing lang on conversion links so copied links stay localized.
 function links(){for(const a of root.querySelectorAll('.intel-cta')){const u=new URL(a.getAttribute('href'),'https://local.invalid/');u.searchParams.set('lang',document.documentElement.lang);a.setAttribute('href','?'+u.searchParams.toString()+u.hash)}}links();lang?.addEventListener('change',links);

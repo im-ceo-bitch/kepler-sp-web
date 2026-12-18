@@ -29,7 +29,16 @@ pages={}
 for f in sorted(root.rglob('*.html')):
     p=Parser();p.feed(f.read_text());assert p.headings==1,f;pages[f.resolve()]=p
 assert set(('products','work','expertise','comparisons','about','contact'))<=pages[(root/'index.html').resolve()].ids
-assert len(pages)==7
+expected_cases={'iumrah','kelvin','spyder','spector','showroom','iumrah-business','kepler-engine','spyder-messenger'}
+assert len(pages)==10
+assert {f.stem for f in pages if f.parent.name=='projects'}==expected_cases
+for slug in expected_cases:
+    case=pages[(root/'projects'/f'{slug}.html').resolve()]
+    assert 'evidence' in case.ids,(slug,'missing evidence section')
+    assert any(f'project={slug}' in u for u in case.urls),(slug,'missing case-aware contact')
+assert all(f'./projects/{slug}.html' in pages[(root/'index.html').resolve()].urls for slug in expected_cases)
+assert 'https://autosaleumar.com/' in pages[(root/'projects/showroom.html').resolve()].urls
+
 main=pages[(root/'index.html').resolve()]
 assert main.services==8 and main.industries==['auto','travel','retail','services','startup'] and main.steps==['0','1','2','3'] and main.trust==7
 assert main.topics==main.intel==['identity','vault','travel','messenger','chain','os','auto']
@@ -48,3 +57,11 @@ for f in (root/'assets').glob('*.js'): subprocess.run(['node','--check',str(f)],
 policy=json.loads((root/'assets/showcase/monetary-policy.json').read_text()); years=policy['annual_reward_budget_atomic']; assert policy['activation_allowed'] is False
 assert sum(map(int,years))==int(policy['validator_reserve_atomic']);assert int(policy['genesis_supply_atomic'])+int(policy['validator_reserve_atomic'])==int(policy['max_supply_atomic']);assert pages[(root/'projects/spyder.html').resolve()].rewards==list(enumerate(years,1))
 print(f'PASS: {len(pages)} pages, {links} local links/assets, translations, JS syntax, 15 exact M-01 reward values, 7 comparisons / 28 criteria / 84 cells / 6 competencies / 8 services / 5 industries / 4 steps / 7 trust principles')
+
+# Keep evidence and interaction checks in the existing deployment validation path.
+subprocess.run(['python3',str(Path(__file__).with_name('validate_ceo_experience.py'))],check=True)
+subprocess.run(['node',str(Path(__file__).with_name('test_ceo_gallery.cjs'))],check=True)
+subprocess.run(['python3',str(Path(__file__).with_name('validate_ceo_technical.py'))],check=True)
+subprocess.run(['python3',str(Path(__file__).with_name('validate_ceo_commercial.py'))],check=True)
+subprocess.run(['node','--test',str(Path(__file__).with_name('test_ceo_commercial.cjs'))],check=True)
+subprocess.run(['node',str(Path(__file__).with_name('test_ceo_portfolio.cjs'))],check=True)

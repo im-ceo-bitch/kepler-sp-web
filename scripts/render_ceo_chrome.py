@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate consistent static header menu and footer for all seven CEO pages.
+"""Generate consistent static header menu and footer for all CEO pages.
 Run after editing the shared templates in this file. BeautifulSoup4 is required for authoring only.
 """
 from pathlib import Path
@@ -10,7 +10,7 @@ def t(en,ru,uz):
     return '<span '+ ' '.join(f'data-{l}="{escape(v,quote=True)}"' for l,v in zip(('en','ru','uz'),(en,ru,uz)))+'>'+escape(en)+'</span>'
 def link(href, labels, cls=''):
     return f'<a href="{escape(href,quote=True)}"'+(f' class="{cls}"' if cls else '')+'>'+t(*labels)+'</a>'
-NAV=[('products',('My products','Мои продукты','Mahsulotlarim')),('work',('Client work','Заказные работы','Mijoz loyihalari')),('expertise',('Expertise','Экспертиза','Tajriba')),('comparisons',('Comparisons','Сравнения','Taqqoslash')),('about',('About me','Обо мне','Men haqimda')),('contact',('Work together','Сотрудничество','Hamkorlik'))]
+NAV=[('products',('My products','Мои продукты','Mahsulotlarim')),('work',('Client work','Заказные работы','Mijoz loyihalari')),('expertise',('Expertise','Экспертиза','Tajriba')),('comparisons',('Research','Исследования','Tadqiqot')),('about',('About me','Обо мне','Men haqimda')),('contact',('Work together','Сотрудничество','Hamkorlik'))]
 def footer(base,asset,home):
     anchor='' if home else base
     services=[('redesign',('Product design','Дизайн продукта','Mahsulot dizayni')),('website',('Web development','Веб-разработка','Veb dasturlash')),('app',('Native apps','Нативные приложения','Nativ ilovalar')),('ai',('AI integration','Интеграция ИИ','AI integratsiyasi'))]
