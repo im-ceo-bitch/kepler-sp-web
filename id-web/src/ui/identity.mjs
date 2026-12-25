@@ -13,8 +13,21 @@ const flowId=t=>input(t,'uiFlow','flowId','required minlength="64" maxlength="64
 const date=(s,lang)=>s?esc(new Date(s*1000).toLocaleString(({ru:'ru-RU',en:'en-US',uz:'uz-UZ'})[lang])):'—';
 const providers=(st,t)=>`<div class="identity-providers">${['google','apple'].map(p=>action(t,p==='google'?'uiGoogle':'uiApple','provider',p,!st.identityCaps?.[p])).join('')}${action(t,'uiEmail','mode','email',!st.identityCaps?.email)}</div>`;
 const unavailable=(st,t)=>['google','apple','email'].some(p=>!st.identityCaps?.[p])?`<p class="server-note">${t('uiOptionalUnavailable')}</p>`:'';
-const emailForm=(st,t)=>st.identityFlow?form('email-finish',input(t,'uiCode','code','required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"')+submit(t,'uiVerifyCode')):form('email-start',input(t,'email','email','type="email" required maxlength="254" autocomplete="email"')+submit(t,'uiSendCode'));
+const emailForm=(st,t)=>st.identityFlow?form('email-finish',input(t,'uiCode','code','required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"')+submit(t,'uiVerifyCode')+(st.identityCaps?.commercial?action(t,'uiResendCode','resend'):'')):form('email-start',input(t,'email','email','type="email" required maxlength="254" autocomplete="email"')+submit(t,'uiSendCode'));
+const art=t=>`<div class="identity-art"><div class="identity-halo"></div>${cardView({connected:true,name:'Aziz Kodirov',path:'/@aziz',template:'Executive'},t)}<p>${t('uiOneIdentity')}</p></div>`;
+function commercialEntry(st,t){
+  const mode=st.identityMode;
+  const setup=mode==='providerCreate';
+  const mail=mode==='email';
+  const heading=setup?'uiCreate':mail?'uiEmail':'uiSpyder';
+  const body=setup
+    ?`<p>${t('uiNewExplicit')}</p>`+form('provider-create',handle(t)+submit(t,'uiCreate'))
+    :mail?emailForm(st,t):providers(st,t)+unavailable(st,t);
+  const back=setup||mail?action(t,'back','mode','choose'):'';
+  return `<main class="wrap identity-entry">${art(t)}<section class="identity-panel"><h1>${t(heading)}</h1>${body}${back}<p class="feedback" role="alert" tabindex="-1"></p></section></main>`;
+}
 export function identityEntry(st,t){
+  if(st.identityCaps?.commercial)return commercialEntry(st,t);
   const mode=st.identityMode||'create',pair=st.identityPair;
   let body;
   if(mode==='login') body=form('passkey-login',handle(t)+submit(t,'uiPasskeyLogin'))+action(t,'uiOtherDevice','mode','pair');
@@ -23,7 +36,7 @@ export function identityEntry(st,t){
   else if(mode==='providerCreate')body=`<p>${t('uiNewExplicit')}</p>`+form('provider-create',title(t)+handle(t)+submit(t,'uiCreateDraft'));
   else body=form('create',title(t)+handle(t)+submit(t,'uiCreatePasskey'));
   const heading=mode==='create'?'uiCreate':mode==='providerCreate'?'uiCreateDraft':mode==='email'?'uiEmail':mode==='pair'?'uiOtherDevice':'uiSpyder';
-  return `<main class="wrap identity-entry"><div class="identity-art"><div class="identity-halo"></div>${cardView({connected:true,name:'Aziz Kodirov',path:'/@aziz',template:'Executive'},t)}<p>${t('uiOneIdentity')}</p></div><section class="identity-panel"><h1>${t(heading)}</h1><p>${t('uiIntro')}</p>${body}
+  return `<main class="wrap identity-entry">${art(t)}<section class="identity-panel"><h1>${t(heading)}</h1><p>${t('uiIntro')}</p>${body}
     <div class="identity-divider"></div>${action(t,mode==='create'?'uiSpyder':'uiCreate','mode',mode==='create'?'login':'create')}${providers(st,t)}${unavailable(st,t)}
     <div class="identity-links">${link(t,'uiLegacy','#/legacy/login')}${link(t,'recover','#/recover')}${/^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(st.identityCaps?.origin||'')?link(t,'uiLegacyCreate','#/legacy/register'):''}</div><p class="feedback" role="alert" tabindex="-1"></p></section></main>`;
 }
@@ -35,6 +48,14 @@ export function genesisView(st,t){
 export function securityView(st,t){
  const d=st.identitySecurity||{},p=d.profile||{},keys=d.passkeys||[],sessions=d.sessions||[],methods=d.methods||[],events=d.events||[];
  const row=(title,detail,control='')=>`<div class="identity-row"><div><strong>${esc(title)}</strong><p>${detail}</p></div>${control}</div>`;
+ if(st.identityCaps?.commercial){
+   const active=sessions.find(x=>x.current);
+   return `<div class="identity-security"><h1>${t('uiSecurity')}</h1><p>${t('uiCommercialSecurity')}</p>
+    <section class="identity-panel"><h2>${t('uiMethods')}</h2>${methods.map(m=>row(m.provider,date(m.createdAt,st.lang),action(t,'revoke','unlink',m.provider,methods.length<2||m.provider===active?.method))).join('')}${providers(st,t)}${st.identityMode==='email'?emailForm(st,t):''}</section>
+    <section class="identity-panel"><h2>${t('uiSessions')}</h2>${sessions.map(x=>row(x.method+(x.current?' · '+t('uiCurrent'):''),date(x.expiresAt,st.lang),x.id&&!x.current?action(t,'revoke','revoke-session',x.id):'')).join('')}${action(t,'logoutAll','logout-all')}${action(t,'logout','logout')}</section>
+    <section class="identity-panel"><h2>${t('uiEvents')}</h2>${events.map(e=>row(t('uiEvent_'+e.event),date(e.createdAt,st.lang))).join('')||`<p>${t('uiNoEvents')}</p>`}</section>
+    <section class="identity-panel"><h2>${t('deleteAccount')}</h2><p>${t('deleteInfo')}</p>${form('account-delete',handle(t)+submit(t,'deleteAccount'))}</section><p class="feedback" role="alert" tabindex="-1"></p></div>`;
+ }
  return `<div class="identity-security"><h1>${t('uiSecurity')}</h1><p>${t('uiSecurityIntro')}</p><section class="identity-panel"><h2>${t('uiOwnership')}</h2>${row('@'+st.user.handle,esc(t('uiNameLocal')))}${row(t('uiStageIdentity'),esc(t(p.identityOwnership==='key_possession_proven'?'uiProof':'uiUnbound')))}<p class="server-note">${t('uiRecoveryLimit')}</p>${p.passkey?action(t,p.freshPasskey?'uiVerified':'uiStepup','stepup'):''}${link(t,'uiGenesis','#/start')}</section>
  <section class="identity-panel"><h2>Passkeys</h2>${keys.map(k=>row(k.label, date(k.createdAt,st.lang)+' · '+t(k.revoked?'uiRevoked':'uiAttached'),k.revoked?'':action(t,'revoke','revoke-key',k.id,keys.filter(x=>!x.revoked).length<2))).join('')||`<p>${t('uiNoKeys')}</p>`}${form('passkey-attach',label(t)+(p.legacyCredentials&&!p.passkey?input(t,'key','legacyKey','type="password" required autocomplete="current-password" maxlength="64"'):'')+submit(t,'uiAddKey'))}</section>
  <section class="identity-panel"><h2>${t('uiSessions')}</h2>${sessions.map(x=>row(x.method+' · '+x.channel+(x.current?' · '+t('uiCurrent'):''),date(x.expiresAt,st.lang),x.id&&!x.current?action(t,'revoke','revoke-session',x.id):'')).join('')}${action(t,'uiRotate','rotate')}${action(t,'logoutAll','logout-all')}${action(t,'logout','logout')}</section>

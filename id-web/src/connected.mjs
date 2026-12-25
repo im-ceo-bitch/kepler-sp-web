@@ -85,7 +85,7 @@ function signOut(expired=false) {
   if(expired) showError('expired');
 }
 function codeFor(error) {
-  if(error.message==='step_up_required')return 'uiStepupRequired';
+  if(error.message==='step_up_required')return st.identityCaps?.commercial?'uiCommercialStepup':'uiStepupRequired';
   if(error.message==='approval_pending')return 'uiPending';
   if(error.message==='provider_unavailable')return 'uiProviderError';
   if(!error.status&&error.name!=='RequestError')return 'uiPasskeyError';
@@ -155,7 +155,7 @@ async function route(force=false) {
         st.identityCaps=await api.identityCapabilities();
         if(stamp!==seq)return;
         const local=/^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(st.identityCaps.origin||'');
-        if(path==='/recover'||path==='/legacy/login'||(local&&path==='/legacy/register')){
+        if(!st.identityCaps.commercial&&(path==='/recover'||path==='/legacy/login'||(local&&path==='/legacy/register'))){
           st.page=path==='/recover'?'recover':path==='/legacy/register'?'register':'login';
         }else{
           if(st.page!=='identity-entry'){st.identityMode=['/sign-in','/login'].includes(path)?'login':'create';}
@@ -752,7 +752,7 @@ async function reloadSecurity(){
 }
 async function acceptProvider(result,proof,purpose){
   if(result.linked){st.identityFlow=null;st.identityMode='create';await reloadSecurity();return;}
-  if(result.user){setIdentityUser(result.user,'#/start');return;}
+  if(result.user){setIdentityUser(result.user,st.identityCaps?.commercial?'#/app':'#/start');return;}
   if(result.needsAccount&&result.ticket&&purpose==='login'){
     st.identityTicket={ticket:result.ticket,proof};st.identityFlow=null;st.identityMode='providerCreate';st.page='identity-entry';draw(true);return;
   }
@@ -763,7 +763,8 @@ async function oauthCallback(){
   try{flow=JSON.parse(sessionStorage.getItem('spyder.oauth')||'null');sessionStorage.removeItem('spyder.oauth');}catch{}
   history.replaceState(null,'',flow?.purpose==='link'?'/#/app/settings/security':'/#/sign-in');
   try{
-    if(!flow||!['google','apple'].includes(flow.provider)||query.get('state')!==flow.flowId||!query.get('code')||Date.now()>flow.expiresAt)throw Error('Invalid callback');
+    if(!flow||!['google','apple'].includes(flow.provider)||query.getAll('state').length!==1||query.getAll('code').length!==1||
+      query.has('error')||query.get('state')!==flow.flowId||!query.get('code')||Date.now()>flow.expiresAt)throw Error('Invalid callback');
     st.identityCaps=await api.identityCapabilities();
     if(flow.purpose==='link'){st.user=await api.session();st.page='security';}
     else st.page='identity-entry';
@@ -788,6 +789,9 @@ async function identityAction(b){
       sessionStorage.setItem('spyder.oauth',JSON.stringify({provider:id,purpose,proof,flowId:flow.flowId,expiresAt:Date.now()+flow.expiresIn*1000}));
       location.assign(url.href);return;
     }
+    if(a==='resend'&&st.identityFlow?.email){
+      await startEmail(st.identityFlow.email);toast('uiCodeResent');return;
+    }
     if(a==='stepup'){st.user=await authenticatePasskey(api,{stepUp:true});await reloadSecurity();}
     else if(a==='rotate'){st.user=await api.refreshIdentity();await reloadSecurity();}
     else if(a==='revoke-key'){await api.revokePasskey(id);await reloadSecurity();}
@@ -799,6 +803,12 @@ async function identityAction(b){
   }catch(e){showError(codeFor(e));}
   finally{busy=false;b.disabled=false;if(queued){queued=false;route(true);}}
 }
+async function startEmail(email){
+  const purpose=st.user?'link':'login',proof=st.identityFlow?.email===email?st.identityFlow.proof:browserProof();
+  const extra=st.identityCaps?.commercial?{locale:st.lang}:{};
+  const r=await api.providerStart('email',{purpose,browserProof:proof,email,...extra});
+  st.identityFlow={flowId:r.flowId,proof,purpose,email};draw();
+}
 async function submitIdentity(id,v){
   const name=(v.handle||'').trim().toLowerCase().replace(/^@/,'');
   if(['ui-create','ui-passkey-login','ui-provider-create','ui-pair-start','ui-account-delete'].includes(id)&&!isHandle(name))throw new RequestError(422);
@@ -806,14 +816,14 @@ async function submitIdentity(id,v){
   else if(id==='ui-passkey-login')setIdentityUser(await authenticatePasskey(api,{handle:name,stepUp:false}),'#/start');
   else if(id==='ui-passkey-attach'){st.user=await registerPasskey(api,{purpose:'attach',label:v.label.trim(),...(v.legacyKey?{legacyKey:v.legacyKey.trim()}:{})});await reloadSecurity();}
   else if(id==='ui-email-start'){
-    const purpose=st.user?'link':'login',proof=browserProof();
-    const r=await api.providerStart('email',{purpose,browserProof:proof,email:v.email.trim()});st.identityFlow={flowId:r.flowId,proof,purpose};draw();
+    await startEmail(v.email.trim());
   }else if(id==='ui-email-finish'){
     const f=st.identityFlow;if(!f)throw new RequestError(422);
     await acceptProvider(await api.providerFinish('email',{purpose:f.purpose,flowId:f.flowId,browserProof:f.proof,code:v.code.trim()}),f.proof,f.purpose);
   }else if(id==='ui-provider-create'){
     const f=st.identityTicket;if(!f)throw new RequestError(422);
-    setIdentityUser(await api.providerCreate({ticket:f.ticket,browserProof:f.proof,handle:name,title:v.title.trim()}),'#/start');
+    setIdentityUser(await api.providerCreate({ticket:f.ticket,browserProof:f.proof,handle:name,title:st.identityCaps?.commercial?name:v.title.trim()}),
+      st.identityCaps?.commercial?'#/app':'#/start');
   }else if(id==='ui-pair-start'){st.identityPair=await api.pairStart(name);draw();}
   else if(id==='ui-pair-claim'){
     const f=st.identityPair;if(!f)throw new RequestError(422);
