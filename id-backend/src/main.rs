@@ -13,7 +13,11 @@ use std::{
 
 fn config() -> Result<(String, PathBuf, u16, String, String)> {
     let mode = env::var("SPYDER_ENV").unwrap_or_else(|_| "dev".into());
-    if !["dev", "staging"].contains(&mode.as_str()) {
+    let production_approved = mode == "production"
+        && env::var("SPYDER_LAUNCH_APPROVED").as_deref() == Ok("1")
+        && env::var("SPYDER_WEB_ORIGIN").as_deref() == Ok("https://id.spyder.ac")
+        && env::var("SPYDER_TEST_FIXTURES").as_deref() != Ok("1");
+    if !["dev", "staging"].contains(&mode.as_str()) && !production_approved {
         eprintln!("Production is disabled until identity integration and staging approval");
         return Err(Failure::INVALID);
     }

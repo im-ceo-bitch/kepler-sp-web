@@ -1,0 +1,39 @@
+# Install only after the production acceptance checklist is signed off.
+[Unit]
+Description=Spyder ID production private Rust runtime
+After=network.target
+
+[Service]
+Type=simple
+User=spyder-id
+Group=spyder-id
+StateDirectory=spyder-id
+StateDirectoryMode=0700
+Environment=SPYDER_ENV=production
+Environment=SPYDER_DATA_DIR=/var/lib/spyder-id
+Environment=SPYDER_PORT=4180
+Environment=SPYDER_WEB_ORIGIN=https://id.spyder.ac
+Environment=SPYDER_TEST_FIXTURES=0
+Environment=SPYDER_LAUNCH_APPROVED=0
+EnvironmentFile=/etc/spyder-id/runtime.env
+ExecStart=/usr/local/bin/spyder-id-runtime serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+TasksMax=48
+MemoryHigh=192M
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

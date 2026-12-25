@@ -1,0 +1,32 @@
+[Unit]
+Description=Spyder ID private Cloudflare origin gateway
+After=network.target spyder-id-production.service
+Requires=spyder-id-production.service
+
+[Service]
+Type=simple
+User=spyder-id-gateway
+Group=spyder-id-gateway
+Environment=SPYDER_PORT=4180
+Environment=SPYDER_ID_GATEWAY_PORT=4181
+EnvironmentFile=/etc/spyder-id/origin.env
+ExecStart=/usr/bin/node /opt/spyder-id/id-web/edge/origin.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+TasksMax=32
+MemoryHigh=96M
+MemoryMax=192M
+
+[Install]
+WantedBy=multi-user.target
