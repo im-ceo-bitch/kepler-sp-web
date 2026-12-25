@@ -1,0 +1,423 @@
+{
+  "contract": "spyder-universal-identity-v1",
+  "origin": "https://id.spyder.ac",
+  "notes": "Descriptive wire contract; see companion Markdown for transport, migrations and limitations. Existing 04–07 API unchanged. Null response means 204.",
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/v1/public/identity/capabilities",
+      "authorization": "public",
+      "request": null,
+      "response": {
+        "rpId": "string|null",
+        "origin": "string",
+        "passkey": "bool",
+        "native": "bool",
+        "google": "bool",
+        "apple": "bool",
+        "email": "bool",
+        "chain": "not_connected",
+        "legacyMigration": "bool"
+      },
+      "notes": ""
+    },
+    {
+      "method": "GET",
+      "path": "/v1/public/identity/name/{name}",
+      "authorization": "public",
+      "request": null,
+      "response": {
+        "availableLocally": "bool",
+        "chainConfirmed": false
+      },
+      "notes": "Local availability only"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/passkey/register/start",
+      "authorization": "anonymous create | session+CSRF attach",
+      "request": {
+        "purpose": "create|attach",
+        "handle": "create only",
+        "title": "create only",
+        "label": "string",
+        "legacyKey": "optional, legacy attach"
+      },
+      "response": {
+        "flowId": "64 hex",
+        "options": "WebAuthn JSON publicKey challenge",
+        "expiresIn": 300
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/passkey/register/finish",
+      "authorization": "same channel/session as start",
+      "request": {
+        "purpose": "create|attach",
+        "flowId": "64 hex",
+        "credential": "RegisterPublicKeyCredential JSON"
+      },
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only"
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/passkey/auth/start",
+      "authorization": "anonymous | session+CSRF for stepUp",
+      "request": {
+        "stepUp": "bool",
+        "handle": "required if !stepUp"
+      },
+      "response": {
+        "flowId": "64 hex",
+        "options": "WebAuthn JSON publicKey challenge",
+        "expiresIn": 300
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/passkey/auth/finish",
+      "authorization": "same channel/session as start",
+      "request": {
+        "stepUp": "bool",
+        "flowId": "64 hex",
+        "credential": "PublicKeyCredential JSON"
+      },
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only"
+      },
+      "notes": ""
+    },
+    {
+      "method": "GET",
+      "path": "/v1/session",
+      "authorization": "session",
+      "request": null,
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only"
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/session/refresh",
+      "authorization": "session+CSRF",
+      "request": {},
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only"
+      },
+      "notes": "Old session invalidated; preserves original absolute expiry/auth time."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/logout",
+      "authorization": "session+CSRF",
+      "request": {},
+      "response": null,
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/logout-all",
+      "authorization": "session+CSRF, fresh passkey for upgraded accounts",
+      "request": {},
+      "response": null,
+      "notes": ""
+    },
+    {
+      "method": "GET",
+      "path": "/v1/identity/profile",
+      "authorization": "session",
+      "request": null,
+      "response": {
+        "accountId": "string",
+        "handle": "string",
+        "passkey": "bool",
+        "legacyCredentials": "bool",
+        "ed25519PublicKey": "hex|null",
+        "identityOwnership": "unbound|key_possession_proven",
+        "chainStatus": "not_connected",
+        "chainNameConfirmed": false,
+        "localNameReserved": true,
+        "personalSpaceId": "string|null",
+        "trustedConnection": "bool",
+        "messaging": "not_connected",
+        "freshPasskey": "bool",
+        "genesisComplete": false
+      },
+      "notes": ""
+    },
+    {
+      "method": "GET",
+      "path": "/v1/identity/security",
+      "authorization": "session",
+      "request": null,
+      "response": {
+        "profile": "profile schema",
+        "passkeys": [
+          {
+            "id": "hex",
+            "label": "string",
+            "createdAt": "Unix seconds",
+            "lastUsed": "Unix seconds|null",
+            "revoked": "bool"
+          }
+        ],
+        "sessions": [
+          {
+            "id": "string|null",
+            "method": "string",
+            "channel": "web|native",
+            "authenticatedAt": "Unix seconds|null",
+            "expiresAt": "Unix seconds",
+            "current": "bool"
+          }
+        ],
+        "methods": [
+          {
+            "provider": "google|apple|email",
+            "createdAt": "Unix seconds",
+            "lastUsed": "Unix seconds|null"
+          }
+        ],
+        "events": [
+          {
+            "event": "string",
+            "createdAt": "Unix seconds"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/identity/passkeys/{id}",
+      "authorization": "session+CSRF+fresh passkey",
+      "request": null,
+      "response": null,
+      "notes": "Cannot revoke last active key; matching sessions revoked."
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/identity/sessions/{id}",
+      "authorization": "session+CSRF+fresh passkey",
+      "request": null,
+      "response": null,
+      "notes": ""
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/identity/methods/{provider}",
+      "authorization": "session+CSRF+fresh passkey",
+      "request": null,
+      "response": null,
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/account/delete",
+      "authorization": "session+CSRF+fresh passkey",
+      "request": {
+        "handle": "exact handle"
+      },
+      "response": null,
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/provider/{google|apple|email}/start",
+      "authorization": "anonymous login | session+CSRF+fresh passkey link",
+      "request": {
+        "purpose": "login|link",
+        "browserProof": "64 hex random",
+        "email": "required for email"
+      },
+      "response": {
+        "flowId": "64 hex",
+        "expiresIn": 300,
+        "authorizationUrl": "OAuth only"
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/provider/{google|apple|email}/finish",
+      "authorization": "same origin, channel and session as start",
+      "request": {
+        "purpose": "login|link",
+        "flowId": "64 hex",
+        "browserProof": "same proof",
+        "code": "OAuth code or email OTP 6 digits"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "userId": "string",
+            "handle": "string",
+            "csrfToken": "string",
+            "accessToken": "native only"
+          },
+          {
+            "linked": true
+          },
+          {
+            "needsAccount": true,
+            "ticket": "64 hex",
+            "expiresIn": 600
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/provider/create",
+      "authorization": "anonymous explicit create",
+      "request": {
+        "ticket": "64 hex",
+        "browserProof": "same proof",
+        "handle": "string",
+        "title": "string"
+      },
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only"
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/pair/start",
+      "authorization": "anonymous",
+      "request": {
+        "handle": "string"
+      },
+      "response": {
+        "flowId": "64 hex",
+        "secret": "64 hex",
+        "expiresIn": 300
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/pair/approve",
+      "authorization": "session+CSRF+fresh passkey",
+      "request": {
+        "flowId": "64 hex"
+      },
+      "response": null,
+      "notes": "Approve only known request for same account, approving session must remain valid."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/pair/claim",
+      "authorization": "anonymous same original channel",
+      "request": {
+        "flowId": "64 hex",
+        "secret": "64 hex"
+      },
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only"
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/key/start",
+      "authorization": "session+CSRF+fresh passkey for link | anonymous for existing linked key login",
+      "request": {
+        "purpose": "link|login",
+        "publicKey": "32-byte hex"
+      },
+      "response": {
+        "flowId": "64 hex",
+        "message": "exact UTF-8 string",
+        "expiresIn": 300,
+        "chainStatus": "not_connected"
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/identity/key/finish",
+      "authorization": "same session/channel as start",
+      "request": {
+        "purpose": "link|login",
+        "flowId": "64 hex",
+        "signature": "64-byte hex"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "userId": "string",
+            "handle": "string",
+            "csrfToken": "string",
+            "accessToken": "native only"
+          },
+          {
+            "identityOwnership": "key_possession_proven",
+            "chainStatus": "not_connected"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/login",
+      "authorization": "legacy credentials",
+      "request": {
+        "handle": "string",
+        "accessKey": "64 hex"
+      },
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only"
+      },
+      "notes": ""
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/recover",
+      "authorization": "legacy recovery credentials",
+      "request": {
+        "handle": "string",
+        "recoveryKey": "64 hex"
+      },
+      "response": {
+        "userId": "string",
+        "handle": "string",
+        "csrfToken": "string",
+        "accessToken": "native only",
+        "accessKey": "64 hex",
+        "recoveryKey": "64 hex"
+      },
+      "notes": "Legacy only; never restores on-chain keys."
+    }
+  ]
+}

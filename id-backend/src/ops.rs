@@ -89,11 +89,28 @@ pub(crate) fn check_layout(c: &Connection, schema: i64) -> Result<()> {
     if schema >= 4 {
         c.prepare("SELECT id,space_id,label,created_at,revoked FROM card_links LIMIT 0")?;
     }
+    if schema >= 5 {
+        c.prepare("SELECT id,sender_id,recipient_id,label,digest,bytes,created_at,expires_at,state,receipt_id FROM signature_requests LIMIT 0")?;
+        c.prepare("SELECT id,owner_id,space_id,request_id,label,proof,created_at,expires_at,signature,revoked_at FROM signature_receipts LIMIT 0")?;
+    }
+    if schema >= 6 {
+        for projection in [
+            "account_id,webauthn_handle,created_at,ed25519_key,key_bound_at FROM universal_identities",
+            "id,account_id,credential,label,created_at,last_used,revoked FROM identity_passkeys",
+            "token_hash,id,method,channel,authenticated_at,credential_id FROM identity_sessions",
+            "id,kind,account_id,session_hash,channel,data,expires_at,attempts FROM identity_flows",
+            "provider,subject,account_id,created_at,last_used FROM identity_methods",
+            "id,account_id,event,created_at FROM identity_events",
+            "address_hash,sent_at,count FROM identity_otp_limits",
+        ] {
+            c.prepare(&format!("SELECT {projection} LIMIT 0"))?;
+        }
+    }
     Ok(())
 }
 pub fn validate(c: &Connection) -> Result<()> {
     let schema: i64 = c.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-    if !matches!(schema, 1..=4) {
+    if !matches!(schema, 1..=6) {
         return Err(Failure::INTERNAL);
     }
     check_layout(c, schema)?;
@@ -147,6 +164,13 @@ pub fn restore(source: &Path, destination: &Path) -> Result<()> {
     let result = (|| {
         let mut c = Connection::open_with_flags(destination, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
         let tx = c.transaction()?;
+        if tx.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? >= 6 {
+            tx.execute("DELETE FROM identity_flows", [])?;
+        }
+        // SQLite foreign key enforcement must also be enabled for restore.
+        if tx.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? >= 6 {
+            tx.execute("DELETE FROM identity_sessions", [])?;
+        }
         tx.execute("DELETE FROM sessions", [])?;
         tx.commit()?;
         validate(&c)

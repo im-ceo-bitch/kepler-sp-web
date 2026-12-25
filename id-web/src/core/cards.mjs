@@ -9,7 +9,7 @@ export const paperSizes=Object.freeze({nfc:[85.6,53.98],classic:[90,50],euro:[85
 export const socialSizes=Object.freeze({story:[1080,1920],portrait:[1080,1350],square:[1080,1080],wide:[1200,630]});
 export const cardThemes=Object.freeze(['site',...templates]);
 export const validLabel=value=>typeof value==='string'&&value.trim().length>0&&Array.from(value.trim()).length<=60&&!/[\u0000-\u001f\u007f-\u009f]/.test(value);
-export const localOrigin=origin=>typeof origin==='string'&&/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(origin)&&Number(origin.slice(origin.lastIndexOf(':')+1))<=65535;
+export const localOrigin=origin=>typeof origin==='string'&&/^http:\/\/(?:127\.0\.0\.1|localhost):[1-9][0-9]{0,4}$/.test(origin)&&Number(origin.slice(origin.lastIndexOf(':')+1))<=65535;
 function trustedOrigin(origin){
   // Production canonical origin must be explicitly switched during deployment.
   return localOrigin(origin)||origin==='https://id.spyder.ac';
@@ -29,7 +29,7 @@ export function publishedCard(snapshot){
 }
 export function qrFor(url){
   // Generated links only; no arbitrary data, user-supplied redirect or network lookup.
-  const m=/^(http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}|https:\/\/id\.spyder\.ac)(\/[^?#]*)$/.exec(url);
+  const m=/^(http:\/\/(?:127\.0\.0\.1|localhost):[1-9][0-9]{0,4}|https:\/\/id\.spyder\.ac)(\/[^?#]*)$/.exec(url);
   if(!m||!trustedOrigin(m[1]))throw Error('Invalid scan target');
   const p=m[2];
   const profile=/^\/@([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(p);

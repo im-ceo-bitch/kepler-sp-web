@@ -1,3 +1,4 @@
+import { identityEntry, genesisView, securityView } from './identity.mjs';
 import { brand, preferences, front, cardView, appearanceFields, studioPreview } from './views.mjs';
 import { escapeText as esc, profileSurface, segmented } from './design.mjs';
 import { icon } from './icons.mjs';
@@ -5,6 +6,7 @@ import { templates } from '../core/preview.mjs';
 import { toCard, displayState, pathFor, changed } from '../core/client.mjs';
 import { strings } from '../core/strings.mjs';
 import { studioAppearance, studioContent } from './studio-editor.mjs';
+import { signatureCenter, verificationPage } from './signature.mjs';
 import { cardCenter, cardRevokeDialog, publicQR } from './card-center.mjs';
 
 const link=(dest,caption,style='text-link',glyph='')=>`<a href="${esc(dest)}" class="${style}">${esc(caption)}${glyph?icon(glyph):''}</a>`;
@@ -39,7 +41,7 @@ function entry(st,t) {
       ${register?input(t('displayName'),'title','','required maxlength="120" autocomplete="name"'):''}
       ${username(t)}${register?'':secret(t,recover)}
       ${warning}${submit(t(mode))}</form>
-      <nav>${register?'':link('#/register',t('register'))}${mode==='login'?'':link('#/sign-in',t('login'))}
+      <nav>${register?'':link('#/register',t('uiCreate'))}${mode==='login'?'':link('#/legacy/login',t('login'))}
       ${recover?'':link('#/recover',t('recover'))}</nav>
       <p class="server-note">${t('pilot')}</p>
     </div></main>`;
@@ -52,9 +54,9 @@ function keys(st,t) {
     ${warning}${submit(t('continueToSite'))}</form></main>`;
 }
 const navigation=[['dashboard','home','home','#/app'],['spaces','shortSpaces','spaces','#/app/spaces'],
-  ['cards','card','cards','#/app/cards'],['business','business','business','#/app/business'],['settings','account','settings','#/app/settings']];
+  ['cards','card','cards','#/app/cards'],['business','business','business','#/app/business'],['signature','sigNav','signature','#/app/signature'],['settings','account','settings','#/app/settings']];
 function workspace(st,t,body) {
-  const focus=st.page==='people'?'business':['print','share'].includes(st.page)?'cards':st.page;
+  const focus=st.page==='security'?'settings':st.page==='genesis'?'dashboard':['document','requests'].includes(st.page)?'signature':st.page==='people'?'business':['print','share'].includes(st.page)?'cards':st.page;
   return `<div class="workspace live-workspace"><aside><div class="word">${brand(true)}</div>
     <nav aria-label="${t('cabinet')}">${navigation.map(([page,label,glyph,href])=>
       `<a href="${href}" ${focus===page?'aria-current="page"':''}>${icon(glyph)}${page==='spaces'?`<span class="long-label">${t('spaces')}</span><span class="short-label">${t(label)}</span>`:t(label)}</a>`).join('')}</nav>
@@ -89,7 +91,7 @@ function overview(st,t) {
 }
 function settings(st,t) {
   return `<h1>${t('account')}</h1><div class="settings-live">
-    <section><h2>@${esc(st.user.handle)}</h2>${button('export',t('exportData'),'text-link','down')}
+    <section><h2>@${esc(st.user.handle)}</h2>${link('#/app/settings/security',t('uiSecurity'),'pill black')}${link('#/start',t('uiGenesis'),'text-link')}${button('export',t('exportData'),'text-link','down')}
     ${button('logout',t('logout'),'pill black')}</section>
     <section><h2>${t('look')}</h2>${segmented(['system','light','dark'].map(k=>[k,t(k)]),st.mode,'mode',t('theme'))}</section>
     <section>${button('logout-all',t('logoutAll'))}${button('delete',t('deleteAccount'),'text-link danger')}</section></div>`;
@@ -164,14 +166,16 @@ function publicSite(st,t) {
 export function screen(st) {
   const t=strings(st.lang);
   if(st.keys) return keys(st,t);
+  if(st.page==='identity-entry')return siteHeader(st,t)+identityEntry(st,t);
   if(['register','recover','login'].includes(st.page)) return entry(st,t);
   if(st.page==='visitor') return publicSite(st,t);
+  if(st.page==='verify') return siteHeader(st,t)+verificationPage(st,t);
   if(st.page==='studio') return editor(st.space,st,t);
   if(st.page==='loading') return `<main class="wrap missing"><p role="status">${t('loading')}…</p></main>`;
   if(st.page==='error') return `${siteHeader(st,t)}<main class="wrap missing"><h1>${t(st.problem)}</h1>
     <div class="actions">${link('/',t('toSite'),'pill black')}${button('retry',t('retryNow'),'pill soft')}</div></main>`;
-  const inside=st.page==='settings'?settings(st,t):st.page==='people'?memberEditor(st.space,st,t):
-    ['cards','print','share'].includes(st.page)?cardCenter(st,t):overview(st,t);
+  const inside=st.page==='genesis'?genesisView(st,t):st.page==='security'?securityView(st,t):st.page==='settings'?settings(st,t):st.page==='people'?memberEditor(st.space,st,t):
+    ['cards','print','share'].includes(st.page)?cardCenter(st,t):['signature','document','requests'].includes(st.page)?signatureCenter(st,t):overview(st,t);
   return workspace(st,t,inside);
 }
 export function modal(action,st,id) {

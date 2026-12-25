@@ -15,10 +15,19 @@ sha2 = "0.10"
 rand = "0.9"
 subtle = "2.6"
 image = { version = "0.25.8", default-features = false, features = ["png", "jpeg", "webp"] }
+p256 = { version = "=0.13.2", default-features = false, features = ["ecdsa", "std"] }
+webauthn-rs = { version = "=0.5.4", features = ["danger-allow-state-serialisation"] }
+jsonwebtoken = { version = "=9.3.1", default-features = false }
+reqwest = { version = "=0.12.28", default-features = false, features = ["json", "rustls-tls-webpki-roots"] }
+base64 = "0.22"
+hmac = "0.12"
+ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+openssl = "0.10"
 tower = { version = "0.5", features = ["util"] }
 tempfile = "3"
+webauthn-authenticator-rs = { version = "=0.5.4", features = ["softpasskey"] }
 
 [profile.release]
 strip = true

@@ -1,0 +1,3774 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Spyder Signature · локальный пилот",
+    "version": "0.7.0",
+    "description": "Блоки 01–07. Криптографическое доказательство P-256, локальная атрибуция аккаунта, отзываемая запись. Данные файла не загружаются: только SHA-256 и размер. Блокчейн и квалифицированная подпись не подключены."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4174",
+      "description": "Локальный шлюз по умолчанию"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "register",
+        "summary": "Создать локальный аккаунт и закрытое личное пространство. Занятые и ранее удалённые имена недоступны.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Set-Cookie": {
+                "$ref": "#/components/headers/Cookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyIssue"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "login",
+        "summary": "Войти в пилот по имени и ключу доступа.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Set-Cookie": {
+                "$ref": "#/components/headers/Cookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/auth/recover": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "recover",
+        "summary": "Одноразово сменить оба ключа, отозвать все сессии и войти заново.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoverInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Set-Cookie": {
+                "$ref": "#/components/headers/Cookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyIssue"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "logout",
+        "summary": "Завершить текущую сессию.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Set-Cookie": {
+                "$ref": "#/components/headers/Cookie"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/auth/logout-all": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "logoutAll",
+        "summary": "Завершить все сессии этого аккаунта.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Set-Cookie": {
+                "$ref": "#/components/headers/Cookie"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/auth/delete": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "deleteAccount",
+        "summary": "Подтвердить ключом входа удаление аккаунта, пространств, доступов и медиа. Имя остаётся зарезервированным.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Set-Cookie": {
+                "$ref": "#/components/headers/Cookie"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/session": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "operationId": "getSession",
+        "summary": "Прочитать текущую сессию и получить CSRF-токен.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces": {
+      "get": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "listSpaces",
+        "summary": "Список своих и доступных по приглашению пространств. Доступно до 32 собственных и 96 полученных пространств.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "$ref": "#/components/schemas/SpaceSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "createSpace",
+        "summary": "Создать закрытое пространство. Уникальный slug в пределах владельца. Ограничение в 32 включает архив.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Создано",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/draft": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "getDraft",
+        "summary": "Получить текущий черновик по праву readDraft.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/Tag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "saveDraft",
+        "summary": "Заменить черновик по праву edit. Смена видимости дополнительно требует publish. Повтор неизменённых данных сохраняет версию.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/Tag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "412": {
+            "$ref": "#/components/responses/Stale"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "428": {
+            "$ref": "#/components/responses/Required"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/publish": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "publishSpace",
+        "summary": "Опубликовать выбранную версию с правом publish. Режим private закрывает доступ через публичный API.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publication"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/unpublish": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "unpublishSpace",
+        "summary": "Снять публикацию с правом publish. Удаление снимка увеличивает версию черновика и сохраняет его данные.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/archive": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "archiveSpace",
+        "summary": "Только владелец может архивировать дополнительное пространство. Снимок удаляется, версия увеличивается, доступ участников приостанавливается.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/restore": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "restoreSpace",
+        "summary": "Только владелец может восстановить пространство. Черновик остаётся закрытым, версия увеличивается, прежние права снова действуют.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/members": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "listMembers",
+        "summary": "Владелец видит активных участников. Владелец в список не входит.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "$ref": "#/components/schemas/Member"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/members/{handle}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        },
+        {
+          "$ref": "#/components/parameters/Handle"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "grantMember",
+        "summary": "Владелец выдаёт или обновляет права существующего аккаунта. Чтение черновика включено всегда. До 64 участников.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Spaces"
+        ],
+        "operationId": "revokeMember",
+        "summary": "Владелец отзывает доступ участника.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/public/{handle}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Handle"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "readPublicSpace",
+        "summary": "Без space доступна основная публичная страница. С явным slug доступны public и unlisted.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Space"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSpace"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/public/{handle}/spaces": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Handle"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "listPublicSpaces",
+        "summary": "Список опубликованных public-страниц с заголовками из снимков. При отсутствии результатов возвращается 404.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "$ref": "#/components/schemas/PublicLink"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/media": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "operationId": "uploadMedia",
+        "summary": "Временная приватная загрузка PNG, JPEG или WebP. До 2 МиБ, 1600 px по стороне, 1,5 млн пикселей. До 16 файлов и 16 МиБ на владельца.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "maxLength": 2097152
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Создано",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Media"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/media/{mediaId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/MediaId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Media"
+        ],
+        "operationId": "readMedia",
+        "summary": "Получить собственный временный PNG до истечения 24 часов.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Media"
+        ],
+        "operationId": "deleteMedia",
+        "summary": "Удалить собственный временный файл.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/assets": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "operationId": "uploadStudioAsset",
+        "summary": "Загрузка JPEG, PNG или WebP в пространство. Редактор или владелец. Сервер возвращает JPEG без исходных метаданных. Не более 64 фото и 16 МиБ на пространство, 64 МиБ на владельца.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "maxLength": 2097152
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Создано",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioAssetIssue"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/assets/{assetId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        },
+        {
+          "$ref": "#/components/parameters/AssetId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Media"
+        ],
+        "operationId": "readStudioAsset",
+        "summary": "Чтение изображения участником пространства с правом просмотра черновика.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/public/{handle}/{slug}/assets/{assetId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Handle"
+        },
+        {
+          "$ref": "#/components/parameters/StudioSlug"
+        },
+        {
+          "$ref": "#/components/parameters/AssetId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Media"
+        ],
+        "operationId": "readPublishedStudioAsset",
+        "summary": "Публичное чтение только изображения, указанного в опубликованной открытой версии данного пространства.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/spaces/{spaceId}/cards": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Cards"
+        ],
+        "operationId": "listCards",
+        "summary": "Только владелец. До 64 ссылок, включая отозванные.",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "$ref": "#/components/schemas/CardLink"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cards"
+        ],
+        "operationId": "createCardLink",
+        "summary": "Создать ссылку для опубликованного пространства. До 10 активных и 64 за всё время.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCard"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "201": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardLink"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/cards/{cardId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpaceId"
+        },
+        {
+          "$ref": "#/components/parameters/CardId"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Cards"
+        ],
+        "operationId": "revokeCardLink",
+        "summary": "Безвозвратный идемпотентный отзыв владельцем.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Выполнено без тела ответа",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/public/cards/{cardId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/CardId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Cards"
+        ],
+        "operationId": "resolveCardLink",
+        "summary": "Активная ссылка возвращает только текущий публичный или доступный по ссылке снимок. Отозванная, закрытая или неизвестная ссылка возвращает 404.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSpace"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/signatures": {
+      "get": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "listSignatures",
+        "summary": "Выпущенные подписи текущего владельца, включая отозванные",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "$ref": "#/components/schemas/PrivateSignatureReceipt"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "prepareSignature",
+        "summary": "Создаёт 10-минутный одноразовый challenge; до 8 незавершённых и 128 записей владельца",
+        "responses": {
+          "201": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureProof"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepareSignature"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/signatures/{receiptId}/complete": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ReceiptId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "completeSignature",
+        "summary": "Проверяет P-256 подпись канонического сообщения, запрос, срок и права; фиксирует неизменяемую запись",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureReceipt"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSignature"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/signatures/{receiptId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ReceiptId"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "revokeSignature",
+        "summary": "Необратимый отзыв владельцем",
+        "responses": {
+          "204": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ]
+      }
+    },
+    "/v1/public/signatures/{receiptId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ReceiptId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "verifySignature",
+        "summary": "Только доказательство без приватного названия или внутренних ID; revokedAt отражает текущий отзыв",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureReceipt"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/signature/requests": {
+      "get": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "listSigningRequests",
+        "summary": "Входящие и исходящие запросы текущего аккаунта",
+        "responses": {
+          "200": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 256,
+                  "items": {
+                    "$ref": "#/components/schemas/SigningRequest"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "createSigningRequest",
+        "summary": "Запрос существующему аккаунту на точные SHA-256 и размер файла; действует 7 дней",
+        "responses": {
+          "201": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningRequest"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/Format"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSigningRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/signature/requests/{requestId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SigningRequestId"
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Signature"
+        ],
+        "operationId": "closeSigningRequest",
+        "summary": "Отмена отправителем или отклонение получателем ожидающего запроса",
+        "responses": {
+          "204": {
+            "description": "Результат",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "spyder_local_session_4174",
+        "description": "На loopback имя зависит от порта и Path=/v1. Для HTTPS используется __Host-spyder_session с Secure и Path=/. Оба режима HttpOnly и SameSite=Strict."
+      }
+    },
+    "headers": {
+      "NoStore": {
+        "required": true,
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "Tag": {
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/DraftTag"
+        }
+      },
+      "Cookie": {
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Retry": {
+        "required": true,
+        "schema": {
+          "type": "string",
+          "const": "1"
+        }
+      }
+    },
+    "parameters": {
+      "SpaceId": {
+        "in": "path",
+        "name": "spaceId",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Id"
+        }
+      },
+      "MediaId": {
+        "in": "path",
+        "name": "mediaId",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Secret"
+        }
+      },
+      "Handle": {
+        "in": "path",
+        "name": "handle",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Handle"
+        }
+      },
+      "Space": {
+        "in": "query",
+        "name": "space",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Slug"
+        }
+      },
+      "Origin": {
+        "in": "header",
+        "name": "Origin",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "description": "Точное значение SPYDER_WEB_ORIGIN. Браузер отправляет его автоматически."
+        }
+      },
+      "Csrf": {
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Secret"
+        }
+      },
+      "IfMatch": {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/DraftTag"
+        }
+      },
+      "AssetId": {
+        "name": "assetId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/AssetId"
+        }
+      },
+      "StudioSlug": {
+        "name": "slug",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+        }
+      },
+      "CardId": {
+        "name": "cardId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "ReceiptId": {
+        "name": "receiptId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/SignatureId"
+        }
+      },
+      "SigningRequestId": {
+        "name": "requestId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/SignatureId"
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Требуются действующие ключи или сессия",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Недостаточно прав, неверные Origin, CSRF или подтверждение",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Объект отсутствует или недоступен",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Имя занято, сессия активна, версия или состояние изменились",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Stale": {
+        "description": "ETag устарел. Перечитайте черновик и сохраните локальные изменения для сравнения",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "Превышен размер запроса",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Format": {
+        "description": "Неверный Content-Type",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Invalid": {
+        "description": "Данные не прошли проверку",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Required": {
+        "description": "Требуется If-Match",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Limited": {
+        "description": "Исчерпан лимит запросов, сессий или объектов",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error": {
+        "description": "Другие ошибки запроса, маршрута, хоста или сервиса",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "Handle": {
+        "type": "string",
+        "pattern": "^(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+        "not": {
+          "enum": [
+            "id",
+            "ceo",
+            "www",
+            "api",
+            "app",
+            "root",
+            "network",
+            "wallet",
+            "admin",
+            "accounts",
+            "auth",
+            "login",
+            "verify",
+            "signature",
+            "cdn",
+            "assets",
+            "static",
+            "media",
+            "mail",
+            "support",
+            "help",
+            "docs",
+            "developers",
+            "store",
+            "status",
+            "go",
+            "link",
+            "card",
+            "cards",
+            "spaces",
+            "pass",
+            "messenger",
+            "rpc",
+            "chain",
+            "devnet",
+            "mainnet",
+            "explorer",
+            "dev",
+            "test",
+            "staging",
+            "preview",
+            "spyder"
+          ]
+        }
+      },
+      "Slug": {
+        "type": "string",
+        "pattern": "^(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+        "not": {
+          "enum": [
+            "api",
+            "app",
+            "v1",
+            "oauth",
+            "admin",
+            "internal",
+            "assets"
+          ]
+        }
+      },
+      "Secret": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "Случайное значение или хеш в формате hex. Не сохраняйте в журналах."
+      },
+      "Version": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9223372036854775807
+      },
+      "DraftTag": {
+        "type": "string",
+        "pattern": "^\"v[1-9][0-9]*\"$"
+      },
+      "Visibility": {
+        "type": "string",
+        "enum": [
+          "public",
+          "unlisted",
+          "private"
+        ],
+        "description": "public отображается в списке и доступен по адресу. unlisted доступен любому, кто знает slug. private скрыт от посетителей. Сохранение черновика само по себе не меняет текущую публикацию."
+      },
+      "Title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "\\S",
+        "description": "До 120 символов. При регистрации запрещены управляющие символы."
+      },
+      "RegisterInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "title"
+        ],
+        "properties": {
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Title"
+          }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "accessKey"
+        ],
+        "properties": {
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "accessKey": {
+            "$ref": "#/components/schemas/Secret"
+          }
+        }
+      },
+      "RecoverInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "recoveryKey"
+        ],
+        "properties": {
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "recoveryKey": {
+            "$ref": "#/components/schemas/Secret"
+          }
+        }
+      },
+      "Empty": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "handle",
+          "csrfToken"
+        ],
+        "properties": {
+          "userId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "csrfToken": {
+            "$ref": "#/components/schemas/Secret"
+          }
+        }
+      },
+      "KeyIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "handle",
+          "csrfToken",
+          "accessKey",
+          "recoveryKey"
+        ],
+        "properties": {
+          "userId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "csrfToken": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "accessKey": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "recoveryKey": {
+            "$ref": "#/components/schemas/Secret"
+          }
+        },
+        "description": "Сохраните ключ входа и отдельный ключ восстановления. Сервер возвращает их только в момент выдачи."
+      },
+      "Design": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profileTheme",
+          "accent",
+          "cover",
+          "corners",
+          "surface"
+        ],
+        "properties": {
+          "profileTheme": {
+            "type": "string",
+            "enum": [
+              "template",
+              "light",
+              "dark",
+              "system"
+            ]
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "template",
+              "red",
+              "blue",
+              "violet",
+              "green",
+              "gold",
+              "mono"
+            ]
+          },
+          "cover": {
+            "type": "string",
+            "enum": [
+              "art",
+              "soft",
+              "none"
+            ]
+          },
+          "corners": {
+            "type": "string",
+            "enum": [
+              "rounded",
+              "square"
+            ]
+          },
+          "surface": {
+            "type": "string",
+            "enum": [
+              "solid",
+              "glass"
+            ]
+          }
+        }
+      },
+      "Content": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "template"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/Title"
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "Obsidian",
+              "Atmosphere",
+              "Pure",
+              "Corporate",
+              "Creator",
+              "Executive"
+            ]
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "design": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "business"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^(?!\\s)(?!.*\\s$)[^\\u0000-\\u001F\\u007F-\\u009F]+$"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+[1-9][0-9]{6,14}$"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^(?!\\.)(?!.*\\.\\.)(?!.*\\.@)[A-Za-z0-9_+.-]{1,64}@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$"
+          },
+          "studio": {
+            "$ref": "#/components/schemas/Studio"
+          }
+        },
+        "description": "Типизированные поля сайта. Публикация исключает bio при showBio=false и phone/email при showContacts=false. Необязательные поля следует опускать."
+      },
+      "Permissions": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "enum": [
+            "readDraft",
+            "edit",
+            "publish"
+          ]
+        },
+        "uniqueItems": true,
+        "minItems": 1,
+        "contains": {
+          "const": "readDraft"
+        }
+      },
+      "SpaceSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "spaceId",
+          "title",
+          "permissions",
+          "handle",
+          "slug",
+          "isDefault",
+          "owner",
+          "version",
+          "visibility",
+          "content",
+          "publication"
+        ],
+        "properties": {
+          "spaceId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Title"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/Permissions"
+          },
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "owner": {
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/Visibility"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          },
+          "publication": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Publication"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "description": "Черновик и версия опубликованного снимка. Поле archived приходит только владельцу.",
+        "if": {
+          "properties": {
+            "owner": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "archived"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "archived"
+            ]
+          }
+        }
+      },
+      "CreateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "content"
+        ],
+        "properties": {
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          }
+        }
+      },
+      "GrantInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edit",
+          "publish"
+        ],
+        "properties": {
+          "edit": {
+            "type": "boolean"
+          },
+          "publish": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "permissions"
+        ],
+        "properties": {
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/Permissions"
+          }
+        }
+      },
+      "Publication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "visibility"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/Visibility"
+          }
+        }
+      },
+      "VersionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/Version"
+          }
+        }
+      },
+      "DraftInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "content",
+          "visibility"
+        ],
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/Visibility"
+          }
+        }
+      },
+      "Draft": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "draft"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/DraftInput"
+          }
+        }
+      },
+      "PublicLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "title",
+          "isDefault"
+        ],
+        "properties": {
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Title"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PublicSpace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handle",
+          "space",
+          "content"
+        ],
+        "properties": {
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "space": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Content"
+          }
+        }
+      },
+      "Media": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "expiresIn",
+          "contentType"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "const": 86400
+          },
+          "contentType": {
+            "type": "string",
+            "const": "image/png"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid",
+              "unauthorized",
+              "forbidden",
+              "unavailable",
+              "conflict",
+              "precondition_required",
+              "too_large",
+              "unsupported_media_type",
+              "method_not_allowed",
+              "rate_limited",
+              "service_unavailable",
+              "body_timeout"
+            ]
+          }
+        }
+      },
+      "AssetId": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "StudioSection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "title"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "link",
+              "person",
+              "photo",
+              "contact"
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^https://[^/\\s]+(?:/.*)?$"
+              },
+              {
+                "const": ""
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+[1-9][0-9]{6,14}$"
+              },
+              {
+                "const": ""
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^(?!\\.)(?!.*\\.\\.)(?!.*\\.@)[A-Za-z0-9_+.-]{1,64}@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$"
+              },
+              {
+                "const": ""
+              }
+            ]
+          },
+          "image": {
+            "$ref": "#/components/schemas/AssetId"
+          }
+        },
+        "description": "Для link обязательна HTTPS-ссылка с обычным ASCII-доменом. Для photo обязателен image. Для contact нужен телефон или email. Только person допускает role, person/photo — image. Ссылки и контакты запрещены в остальных типах. Пустые необязательные поля можно опустить.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "text"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "const": ""
+                },
+                "url": {
+                  "type": "string",
+                  "const": ""
+                },
+                "phone": {
+                  "type": "string",
+                  "const": ""
+                },
+                "email": {
+                  "type": "string",
+                  "const": ""
+                },
+                "image": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "link"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "const": ""
+                },
+                "phone": {
+                  "type": "string",
+                  "const": ""
+                },
+                "email": {
+                  "type": "string",
+                  "const": ""
+                },
+                "image": false,
+                "url": {
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "person"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "const": ""
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "photo"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "const": ""
+                },
+                "url": {
+                  "type": "string",
+                  "const": ""
+                },
+                "phone": {
+                  "type": "string",
+                  "const": ""
+                },
+                "email": {
+                  "type": "string",
+                  "const": ""
+                }
+              },
+              "required": [
+                "image"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "contact"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "const": ""
+                },
+                "url": {
+                  "type": "string",
+                  "const": ""
+                },
+                "image": false
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "phone"
+                  ],
+                  "properties": {
+                    "phone": {
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "email"
+                  ],
+                  "properties": {
+                    "email": {
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Studio": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "avatar": {
+            "$ref": "#/components/schemas/AssetId"
+          },
+          "coverImage": {
+            "$ref": "#/components/schemas/AssetId"
+          },
+          "backgroundImage": {
+            "$ref": "#/components/schemas/AssetId"
+          },
+          "primaryColor": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          },
+          "accentColor": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          },
+          "blur": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24,
+            "default": 0
+          },
+          "showContacts": {
+            "type": "boolean",
+            "default": true
+          },
+          "showBio": {
+            "type": "boolean",
+            "default": true
+          },
+          "sections": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "$ref": "#/components/schemas/StudioSection"
+            }
+          }
+        }
+      },
+      "StudioAssetIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "contentType",
+          "stagedFor"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AssetId"
+          },
+          "contentType": {
+            "const": "image/jpeg"
+          },
+          "stagedFor": {
+            "const": 86400
+          }
+        }
+      },
+      "CardLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "createdAt",
+          "revoked"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        }
+      },
+      "SignatureId": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{32}$"
+      },
+      "SignatureDigest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "SignatureKey": {
+        "type": "string",
+        "pattern": "^04[a-f0-9]{128}$"
+      },
+      "SignatureBytes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 52428800
+      },
+      "SignatureProof": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "const": "spyder-signature-v1"
+          },
+          "receiptId": {
+            "$ref": "#/components/schemas/SignatureId"
+          },
+          "handle": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "scope": {
+            "enum": [
+              "personal",
+              "business"
+            ]
+          },
+          "business": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 63
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digest": {
+            "$ref": "#/components/schemas/SignatureDigest"
+          },
+          "bytes": {
+            "$ref": "#/components/schemas/SignatureBytes"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "publicKey": {
+            "$ref": "#/components/schemas/SignatureKey"
+          }
+        },
+        "required": [
+          "protocol",
+          "receiptId",
+          "handle",
+          "scope",
+          "business",
+          "space",
+          "digest",
+          "bytes",
+          "createdAt",
+          "publicKey"
+        ]
+      },
+      "SignatureReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "proof": {
+            "$ref": "#/components/schemas/SignatureProof"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{128}$"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commitment": {
+            "$ref": "#/components/schemas/SignatureDigest"
+          },
+          "identity": {
+            "type": "string",
+            "const": "local-account"
+          },
+          "anchor": {
+            "type": "string",
+            "const": "not-anchored"
+          }
+        },
+        "required": [
+          "proof",
+          "signature",
+          "revokedAt",
+          "commitment",
+          "identity",
+          "anchor"
+        ]
+      },
+      "PrivateSignatureReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "proof": {
+            "$ref": "#/components/schemas/SignatureProof"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{128}$"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commitment": {
+            "$ref": "#/components/schemas/SignatureDigest"
+          },
+          "identity": {
+            "type": "string",
+            "const": "local-account"
+          },
+          "anchor": {
+            "type": "string",
+            "const": "not-anchored"
+          }
+        },
+        "required": [
+          "label",
+          "proof",
+          "signature",
+          "revokedAt",
+          "commitment",
+          "identity",
+          "anchor"
+        ]
+      },
+      "PrepareSignature": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "digest": {
+            "$ref": "#/components/schemas/SignatureDigest"
+          },
+          "bytes": {
+            "$ref": "#/components/schemas/SignatureBytes"
+          },
+          "spaceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignatureId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publicKey": {
+            "$ref": "#/components/schemas/SignatureKey"
+          }
+        },
+        "required": [
+          "label",
+          "digest",
+          "bytes",
+          "publicKey"
+        ]
+      },
+      "CompleteSignature": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{128}$"
+          }
+        },
+        "required": [
+          "signature"
+        ]
+      },
+      "CreateSigningRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "recipient": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "digest": {
+            "$ref": "#/components/schemas/SignatureDigest"
+          },
+          "bytes": {
+            "$ref": "#/components/schemas/SignatureBytes"
+          }
+        },
+        "required": [
+          "recipient",
+          "label",
+          "digest",
+          "bytes"
+        ]
+      },
+      "SigningRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/SignatureId"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/Handle"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "digest": {
+            "$ref": "#/components/schemas/SignatureDigest"
+          },
+          "bytes": {
+            "$ref": "#/components/schemas/SignatureBytes"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "closed",
+              "completed",
+              "expired"
+            ]
+          },
+          "receiptId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignatureId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sender",
+          "recipient",
+          "label",
+          "digest",
+          "bytes",
+          "createdAt",
+          "expiresAt",
+          "state",
+          "receiptId"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Cards",
+      "description": "Управление отдельными ссылками физических карт"
+    },
+    {
+      "name": "Signature",
+      "description": "Detached proof, requests and verification"
+    }
+  ]
+}

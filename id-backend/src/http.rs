@@ -1,7 +1,7 @@
 use crate::{
     error::{Failure, Result},
     model::*,
-    store::{Principal, SessionInfo, Store, random_token, valid_token},
+    store::{Principal, SessionInfo, Store, hash, random_token, valid_token},
 };
 use axum::{
     Json, Router,
@@ -92,7 +92,10 @@ impl StateData {
     /// Enable the isolated browser pilot at one explicit public origin. API Host
     /// validation still targets the configured loopback backend listener.
     pub fn with_web_accounts(mut self, origin: String) -> Result<Self> {
-        if let Some(port) = origin.strip_prefix("http://127.0.0.1:") {
+        if let Some(port) = origin
+            .strip_prefix("http://127.0.0.1:")
+            .or_else(|| origin.strip_prefix("http://localhost:"))
+        {
             let n: u16 = port.parse().map_err(|_| Failure::INVALID)?;
             if n == 0 || n == 80 || n.to_string() != port {
                 return Err(Failure::INVALID);
@@ -109,14 +112,24 @@ impl StateData {
         self.web_accounts = true;
         Ok(self)
     }
-    pub(crate) fn login_origin(&self, h: &HeaderMap) -> Result<()> {
-        if one_header(h, "origin") != Some(self.origin.as_str()) {
-            return Err(Failure::FORBIDDEN);
-        }
+    pub(crate) fn origin(&self) -> &str {
+        &self.origin
+    }
+    pub(crate) fn native_enabled(&self) -> bool {
+        self.origin == "https://id.spyder.ac"
+            && std::env::var("SPYDER_NATIVE_ENABLED").as_deref() == Ok("1")
+    }
+    pub(crate) fn login_budget(&self) -> Result<()> {
         if !rate(&self.runtime.credentials, 1.0, 24.0) {
             return Err(Failure::LIMIT);
         }
         Ok(())
+    }
+    pub(crate) fn login_origin(&self, h: &HeaderMap) -> Result<()> {
+        if one_header(h, "origin") != Some(self.origin.as_str()) {
+            return Err(Failure::FORBIDDEN);
+        }
+        self.login_budget()
     }
     pub(crate) fn set_cookie(&self, token: &str, ttl: i64) -> Result<HeaderValue> {
         let scope = if self.cookie_name == COOKIE {
@@ -150,7 +163,7 @@ fn account_rate(r: &Runtime, id: &str) -> bool {
     *tokens -= 1.0;
     true
 }
-fn one_header<'a>(head: &'a HeaderMap, name: &str) -> Option<&'a str> {
+pub(crate) fn one_header<'a>(head: &'a HeaderMap, name: &str) -> Option<&'a str> {
     let mut all = head.get_all(name).iter();
     let value = all.next()?.to_str().ok()?;
     if all.next().is_some() {
@@ -180,10 +193,39 @@ pub(crate) fn cookie(s: &StateData, head: &HeaderMap) -> Result<Option<String>> 
     Ok(found)
 }
 pub(crate) async fn auth(s: &StateData, h: &HeaderMap, write: bool) -> Result<(Principal, String)> {
-    let token = cookie(s, h)?.ok_or(Failure::UNAUTHORIZED)?;
+    let web = cookie(s, h)?;
+    let native = one_header(h, "authorization").and_then(|v| v.strip_prefix("Bearer "));
+    if h.contains_key("authorization") && native.is_none() {
+        return Err(Failure::UNAUTHORIZED);
+    }
+    let is_native = native.is_some();
+    let token = if let Some(token) = native {
+        if web.is_some()
+            || !s.native_enabled()
+            || h.contains_key("origin")
+            || one_header(h, "x-spyder-client") != Some("ios")
+            || !valid_token(token)
+        {
+            return Err(Failure::UNAUTHORIZED);
+        }
+        token.to_owned()
+    } else {
+        web.ok_or(Failure::UNAUTHORIZED)?
+    };
+
     let p = s.store.principal(token.clone()).await?;
+    if is_native {
+        let th = hash(&token);
+        let ok=s.store.run(move|c| Ok(c.query_row("SELECT EXISTS(SELECT 1 FROM identity_sessions WHERE token_hash=?1 AND channel='native')",[th],|r|r.get::<_,bool>(0))?)).await?;
+        if !ok {
+            return Err(Failure::UNAUTHORIZED);
+        }
+    } else {
+        let th = hash(&token);
+        if s.store.run(move|c|Ok(c.query_row("SELECT EXISTS(SELECT 1 FROM identity_sessions WHERE token_hash=?1 AND channel='native')",[th],|r|r.get::<_,bool>(0))?)).await?{return Err(Failure::UNAUTHORIZED);}
+    }
     if write
-        && (one_header(h, "origin") != Some(s.origin.as_str())
+        && ((!is_native && one_header(h, "origin") != Some(s.origin.as_str()))
             || !one_header(h, "x-csrf-token").is_some_and(|c| Store::verify_csrf(&p, &token, c)))
     {
         return Err(Failure::FORBIDDEN);
@@ -234,6 +276,8 @@ fn draft_response(d: Draft) -> Response {
 pub fn router(state: StateData) -> Router {
     let routes = if state.web_accounts {
         crate::accounts::routes()
+            .merge(crate::universal::routes())
+            .merge(crate::providers::routes())
     } else {
         Router::new()
     };
@@ -281,6 +325,30 @@ pub fn router(state: StateData) -> Router {
             axum::routing::delete(crate::cards::revoke),
         )
         .route("/v1/public/cards/{cardId}", get(crate::cards::resolve))
+        .route(
+            "/v1/signatures",
+            get(crate::signatures::list).post(crate::signatures::prepare),
+        )
+        .route(
+            "/v1/signatures/{receiptId}/complete",
+            post(crate::signatures::complete),
+        )
+        .route(
+            "/v1/signatures/{receiptId}",
+            axum::routing::delete(crate::signatures::revoke),
+        )
+        .route(
+            "/v1/public/signatures/{receiptId}",
+            get(crate::signatures::public),
+        )
+        .route(
+            "/v1/signature/requests",
+            get(crate::signatures::requests).post(crate::signatures::request_create),
+        )
+        .route(
+            "/v1/signature/requests/{requestId}",
+            axum::routing::delete(crate::signatures::request_close),
+        )
         .fallback(|| async { Failure::UNAVAILABLE })
         .method_not_allowed_fallback(|| async {
             Failure(StatusCode::METHOD_NOT_ALLOWED, "method_not_allowed")
@@ -320,6 +388,8 @@ async fn guard(State(s): State<StateData>, req: Request, next: Next) -> Response
                 MAX_UPLOAD
             } else if req.uri().path().starts_with("/v1/spaces/")
                 && req.uri().path().ends_with("/draft")
+                || req.uri().path() == "/v1/identity/passkey/register/finish"
+                || req.uri().path() == "/v1/identity/passkey/auth/finish"
             {
                 131_072
             } else {

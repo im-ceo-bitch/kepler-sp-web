@@ -76,3 +76,11 @@ node --test id-web/tests/*.test.mjs
 - [Реестр 27 целевых типов страниц](src/core/routes.mjs) и [ограниченный список локальных экранов](src/core/preview.mjs)
 
 Для обновления через Unpack загрузите единственный `spyder-web-update*.zip` в корень ветки `main`. После успешной распаковки штатный workflow может повторно развернуть оба действующих сайта. Каталог `id-web/` не участвует в их публикации. Не копируйте демо в `site/` и не направляйте на него публичные домены.
+
+## Spyder Signature (07)
+
+В локальном connected-кабинете: вкладка Signature, документы, запросы и /verify/:receiptId. Неэкспортируемый ключ WebCrypto, SHA-256 файла на устройстве, независимая проверка Rust API, PNG-печать и detached JSON. Подробнее: [07-signature.md](../docs/spyder-id/07-signature.md). Блокчейн-подтверждение и квалифицированная электронная подпись не реализованы.
+
+## 07A: Universal Identity 1.0
+
+See [07A architecture, API, deployment and limitations](../docs/spyder-id/07a-universal-identity.md). Canonical HTTPS RP ID is id.spyder.ac. Use the explicit localhost development host for testing Passkeys: `SPYDER_DEV_HOST=localhost ./id-web/start-local.sh` from repository root. The original 127.0.0.1 pilot remains available via /#/legacy/login and /#/legacy/register. Production OAuth/OTP, Associated Domains, real iOS client, and chain integration require configuration and release verification.

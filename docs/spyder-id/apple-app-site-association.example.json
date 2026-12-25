@@ -1,0 +1,4 @@
+{
+  "webcredentials": {"apps":["TEAM_ID.BUNDLE_ID"]},
+  "applinks": {"details":[{"appIDs":["TEAM_ID.BUNDLE_ID"],"components":[{"/":"/@*"}]}]}
+}

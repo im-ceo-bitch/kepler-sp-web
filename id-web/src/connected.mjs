@@ -1,3 +1,4 @@
+import { registerPasskey, authenticatePasskey, browserProof } from './core/identity.mjs';
 import { createClient, toCard, toInput, pathFor, changed, editableDraft, draftError, contactFile, validSlug, RequestError } from './core/client.mjs';
 import { strings } from './core/strings.mjs';
 import { initialLanguage, languages } from './core/locale.mjs';
@@ -11,13 +12,18 @@ import { publishedCard, scanId, profileURL, ndefURI, formatFor, cardToken, cardT
 import { activeCardSpace, activeLink, cardLinks, cardSettings, cardSnapshot, cardShareURL } from './ui/card-center.mjs';
 import { loadCardArt, cardCanvas, drawCard, socialCanvas, canvasBlob, pdfExport, artOptions, qrCanvas, socialVideo, videoType } from './ui/card-art.mjs';
 
+import { documentFingerprint, deviceKey, forgetDeviceKey, signProof, verifyReceipt, verificationURL, verifyId, receiptId } from './core/signature.mjs';
+import { hydrateSignature, sealPNG } from './ui/signature.mjs';
+
 const root=document.getElementById('connected');
 const api=createClient();
 const st={
+  identityCaps:null,identityProfile:null,identitySecurity:null,identityMode:'create',identityFlow:null,identityTicket:null,identityPair:null,identityKey:null,
   lang:initialLanguage(navigator.languages),mode:'system',page:'loading',example:'Executive',
   user:null, keys:null, spaces:[], members:[], drafts:new Map(), space:null, filter:'all',cardId:null,
   device:'wide',preview:'site',conflict:false,problem:null,
   cardRecord:null,cardPrefs:{},cardPrepared:null,cardMode:'virtual',cardOrigin:location.origin,
+  sigRecords:[],sigRequests:[],sigId:null,sigPublic:null,sigMatch:null,sigCheckedName:'',sigValid:false,sigRequest:null,
   nfcAvailable:location.protocol==='https:'&&typeof window.NDEFReader==='function',videoAvailable:!!videoType()
 };
 const t=k=>strings(st.lang)(k);
@@ -50,7 +56,7 @@ function draw(navigate=false,focus='') {
   document.documentElement.dataset.theme=st.mode;
   root.innerHTML=screen(st);
   renderArt(root);applyStudioColors(root);
-  void hydrateCards(++cardDraw);
+  void hydrateCards(++cardDraw);hydrateSignature(root,location.origin);
   const h=root.querySelector('h1');
   document.title=(h?.textContent||'Spaces')+' · Spyder ID';
   if(navigate) {
@@ -66,17 +72,23 @@ function go(hash) {
 function clearPrivate() {
   ++stamp;
   api.forget();
+  st.identityProfile=null;st.identitySecurity=null;st.identityFlow=null;st.identityTicket=null;st.identityPair=null;st.identityKey=null;
   st.spaces=[];st.drafts.clear();st.user=null;st.keys=null;st.space=null;
+  st.sigRecords=[];st.sigRequests=[];st.sigId=null;st.sigRequest=null;st.sigPublic=null;st.sigMatch=null;st.sigValid=false;
   st.members=[];st.cardId=null;st.cardRecord=null;st.cardPrefs={};st.cardPrepared=null;cardAbort?.abort();loaded=0;st.filter='all';
 }
 function signOut(expired=false) {
   clearPrivate();
-  st.page='login';
+  st.page='identity-entry';st.identityMode='login';
   history.replaceState(null,'','/#/sign-in');
   draw(true);
   if(expired) showError('expired');
 }
 function codeFor(error) {
+  if(error.message==='step_up_required')return 'uiStepupRequired';
+  if(error.message==='approval_pending')return 'uiPending';
+  if(error.message==='provider_unavailable')return 'uiProviderError';
+  if(!error.status&&error.name!=='RequestError')return 'uiPasskeyError';
   return ({401:'credentials',403:'denied',404:'unavailable',409:'taken',412:'conflictText',
     422:'invalid',429:'limited'})[error.status]||'networkError';
 }
@@ -99,6 +111,18 @@ async function route(force=false) {
   if(busy){queued=true;return;}
   if(st.keys){draw(true);return;}
   const seq=++stamp;
+  if(location.pathname==='/auth/callback'){await oauthCallback();return;}
+  const verification=verifyId(location.pathname);
+  if(verification||location.pathname.startsWith('/verify/')){
+    st.sigId=verification;st.sigMatch=null;st.sigCheckedName='';st.sigPublic=null;st.sigValid=false;st.page='verify';draw(true);
+    try {
+      if(!verification)return;
+      const r=await api.verifySignature(verification),valid=await verifyReceipt(r,verification);
+      if(stamp!==seq)return;
+      st.sigPublic=r;st.sigValid=valid;
+    }catch{if(stamp!==seq)return;}
+    draw(true);return;
+  }
   const physical=scanId(location.pathname);
   const visitor=location.pathname.startsWith('/@')||!!physical;
   const path=visitor?location.pathname:location.hash.slice(1)||location.pathname;
@@ -128,14 +152,21 @@ async function route(force=false) {
       } catch(error) {
         if(stamp!==seq) return;
         if(error.status!==401) throw error;
-        st.page=path==='/recover'?'recover':path==='/register'||path==='/'?'register':'login';
-        draw(true);
-        return;
+        st.identityCaps=await api.identityCapabilities();
+        if(stamp!==seq)return;
+        const local=/^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(st.identityCaps.origin||'');
+        if(path==='/recover'||path==='/legacy/login'||(local&&path==='/legacy/register')){
+          st.page=path==='/recover'?'recover':path==='/legacy/register'?'register':'login';
+        }else{
+          if(st.page!=='identity-entry'){st.identityMode=['/sign-in','/login'].includes(path)?'login':'create';}
+          st.page='identity-entry';
+        }
+        draw(true);return;
       }
     }
     const page=found?.key;
-    const next=['dashboard','spaces','studio','cards','print','share','business','people','settings'].includes(page)?page:'dashboard';
-    if(force||!loaded||Date.now()-loaded>30000||next==='people'||next==='studio'||isCardPage(next)) {
+    const next=path==='/start'?'genesis':path==='/app/settings/security'?'security':['dashboard','spaces','studio','cards','print','share','business','people','settings','signature','document','requests'].includes(page)?page:'dashboard';
+    if(force||!loaded||Date.now()-loaded>30000||next==='people'||next==='studio'||isCardPage(next)||isSignaturePage(next)) {
       const list=await api.spaces();
       if(stamp!==seq) return;
       applySpaces(list);
@@ -166,6 +197,17 @@ async function route(force=false) {
         if(stamp!==seq)return;
       }else st.cardRecord=null;
       st.cardPrepared=null;
+    }
+    if(isSignaturePage(next)){
+      const [records,requests]=await Promise.all([api.signatures(),api.signingRequests()]);
+      if(stamp!==seq)return;
+      st.sigRecords=records;st.sigRequests=requests;st.sigId=next==='document'?found.params.documentId:null;
+      st.sigRequest=null;
+    }
+    if(next==='security'||next==='genesis'){
+      const [caps,identity]=await Promise.all([api.identityCapabilities(),next==='security'?api.identitySecurity():api.identityProfile()]);
+      if(stamp!==seq)return;st.identityCaps=caps;
+      if(next==='security'){st.identitySecurity=identity;st.identityProfile=identity.profile;}else st.identityProfile=identity;
     }
     if(next!==st.page) st.filter='all';
     st.page=next;
@@ -255,7 +297,9 @@ root.addEventListener('click',event=>{
   const b=event.target.closest('button');
   if(!b || b.type==='submit'||b.matches(':disabled')) return;
   const {act,id,filter,device,style,pref:option,value,mode,preview,visibility}=b.dataset;
+  if(b.dataset.idAction)return void identityAction(b);
   if(b.dataset.cardAction)return void handleCardAction(b);
+  if(b.dataset.sigAction)return void signatureAction(b);
   if(b.dataset.action==='flip') return flip(b);
   if(act==='cancel') return b.closest('dialog').close();
   if(b.dataset.studioAct&&st.page==='studio')return studioAction(b);
@@ -314,6 +358,70 @@ root.addEventListener('click',event=>{
     if(Number.isFinite(after)) window.scrollBy({top:after-before,behavior:'instant'});
   }
 });
+function isSignaturePage(page){return ['signature','document','requests'].includes(page);}
+async function signatureAction(b){
+  const action=b.dataset.sigAction,id=b.dataset.id;
+  if(action==='retry')return route(true);
+  if(action==='accept'){st.sigRequest=id;draw();return;}
+  if(action==='close-request'){
+    if(!window.confirm(t('sigCloseConfirm')))return;
+    busy=true;
+    try{await api.closeSigningRequest(id);st.sigRequests=await api.signingRequests();st.sigRequest=null;draw();}
+    catch(e){showError(codeFor(e));}
+    finally{busy=false;if(queued){queued=false;route(true);}}
+    return;
+  }
+  const record=st.sigRecords.find(r=>r.proof.receiptId===id);
+  if(!record)return;
+  if(action==='copy')return copy(verificationURL(location.origin,id));
+  busy=true;
+  try{
+    const r=await api.verifySignature(id);
+    if(!await verifyReceipt(r,id))throw Error('Invalid proof');
+    if(action==='download'){
+      download('spyder-signature-'+id+'.json',JSON.stringify({...r,verificationURL:verificationURL(location.origin,id)},null,2),'application/json');
+    }else if(action==='stamp'&&!r.revokedAt){
+      const png=await sealPNG(r,location.origin);
+      download('spyder-seal-'+id+'.png',png,'image/png');
+    }else throw Error('Unavailable');
+  }catch(e){showError('sigError');}
+  finally{busy=false;if(queued){queued=false;route(true);}}
+}
+async function submitSignature(f,values){
+  const fingerprint=await documentFingerprint(values.file);
+  if(f.id==='sig-verify'){
+    // A success always needs the currently returned registry proof and the exact original.
+    st.sigMatch=null;st.sigValid=false;st.sigCheckedName='';
+    try{
+      const seq=stamp;
+      const r=await api.verifySignature(st.sigId),valid=await verifyReceipt(r,st.sigId);
+      if(seq!==stamp||!navigator.onLine)return;
+      st.sigPublic=r;st.sigValid=valid;
+      st.sigMatch=valid&&!r.revokedAt?fingerprint.digest===r.proof.digest&&fingerprint.bytes===r.proof.bytes:null;
+      st.sigCheckedName=values.file.name;
+    }catch{st.sigPublic=null;}
+    draw();return;
+  }
+  if(f.id==='sig-request'){
+    await api.createSigningRequest({recipient:values.recipient.trim().replace(/^@/,'').toLowerCase(),label:values.label.trim(),...fingerprint});
+    st.sigRequests=await api.signingRequests();draw();return;
+  }
+  if(!values.consent)throw Error('No consent');
+  const requested=f.dataset.request||null;
+  if(requested){
+    const request=st.sigRequests.find(x=>x.id===requested&&x.recipient===st.user.handle&&x.state==='pending');
+    if(!request||request.digest!==fingerprint.digest||request.bytes!==fingerprint.bytes)return showError('sigWrongFile',f);
+  }
+  const space=st.spaces.find(s=>s.owner&&s.spaceId===values.scope);
+  if(values.scope&&!space)throw Error('Invalid scope');
+  const key=await deviceKey(st.user.userId);
+  const proof=await api.prepareSignature({label:values.label.trim(),...fingerprint,spaceId:space?.spaceId||null,requestId:requested,publicKey:key.publicKey});
+  const signature=await signProof(proof,key,{...fingerprint,handle:st.user.handle,scope:space?'business':'personal',space:space?.slug,business:space?.title});
+  const r=await api.completeSignature(proof.receiptId,signature);
+  if(!await verifyReceipt(r,proof.receiptId)||r.revokedAt)throw Error('Invalid receipt');
+  st.sigRecords=await api.signatures();st.sigRequests=await api.signingRequests();st.sigId=proof.receiptId;st.sigRequest=null;
+  go('#/app/signature/documents/'+proof.receiptId);
+}
 function isCardPage(page){return ['cards','print','share'].includes(page);}
 function cardMode(){return st.page==='print'?'print':st.page==='share'?'share':st.cardMode;}
 async function loadCardRecord(s,seq){
@@ -553,6 +661,11 @@ root.addEventListener('input',event=>{
 root.addEventListener('change',event=>{
   const {id,value}=event.target;
   if(busy)return;
+  if(st.page==='verify'&&event.target.form?.id==='sig-verify'&&event.target.name==='file'){
+    st.sigMatch=null;st.sigCheckedName='';
+    const node=root.querySelector('.sig-result');
+    if(node){node.dataset.state='unchecked';node.querySelector('h2').textContent=t('sigUnchecked');node.querySelector('p').textContent=t('sigUncheckedHint');node.querySelector('small')?.remove();}
+  }
   if(event.target.dataset.photoTarget){void uploadPhoto(event.target);return;}
   if(id==='card-picker'&&isCardPage(st.page)){
     st.cardId=value;st.cardPrefs={};st.cardPrepared=null;return void route(true);
@@ -590,6 +703,7 @@ async function confirm(action,id,values,form) {
   if(['logout','logout-all','delete'].includes(action)){
     const data=action==='delete'?{handle:values.handle.trim().toLowerCase(),accessKey:values.accessKey.trim()}:{};
     await api.end(action,data);
+    if(action==='delete')await forgetDeviceKey(st.user.userId).catch(()=>{});
     channel?.postMessage('changed');signOut();return;
   }
   if(action==='create'){
@@ -629,8 +743,89 @@ async function confirm(action,id,values,form) {
     draw();
   }
 }
+function setIdentityUser(user,next='#/app'){
+  st.user=user;st.identityFlow=null;st.identityTicket=null;st.identityPair=null;st.identityKey=null;st.identityMode='create';loaded=0;
+  go(next);
+}
+async function reloadSecurity(){
+  st.identitySecurity=await api.identitySecurity();st.identityProfile=st.identitySecurity.profile;draw();
+}
+async function acceptProvider(result,proof,purpose){
+  if(result.linked){st.identityFlow=null;st.identityMode='create';await reloadSecurity();return;}
+  if(result.user){setIdentityUser(result.user,'#/start');return;}
+  if(result.needsAccount&&result.ticket&&purpose==='login'){
+    st.identityTicket={ticket:result.ticket,proof};st.identityFlow=null;st.identityMode='providerCreate';st.page='identity-entry';draw(true);return;
+  }
+  throw new RequestError(422);
+}
+async function oauthCallback(){
+  const query=new URLSearchParams(location.search);let flow;
+  try{flow=JSON.parse(sessionStorage.getItem('spyder.oauth')||'null');sessionStorage.removeItem('spyder.oauth');}catch{}
+  history.replaceState(null,'',flow?.purpose==='link'?'/#/app/settings/security':'/#/sign-in');
+  try{
+    if(!flow||!['google','apple'].includes(flow.provider)||query.get('state')!==flow.flowId||!query.get('code')||Date.now()>flow.expiresAt)throw Error('Invalid callback');
+    st.identityCaps=await api.identityCapabilities();
+    if(flow.purpose==='link'){st.user=await api.session();st.page='security';}
+    else st.page='identity-entry';
+    const result=await api.providerFinish(flow.provider,{purpose:flow.purpose,flowId:flow.flowId,browserProof:flow.proof,code:query.get('code')});
+    await acceptProvider(result,flow.proof,flow.purpose);
+  }catch{
+    await route(true);showError('uiProviderError');
+  }
+}
+async function identityAction(b){
+  const {idAction:a,id}=b.dataset;
+  if(a==='mode'){st.identityMode=id;st.identityFlow=null;st.identityTicket=null;st.identityPair=null;draw();return;}
+  if(a==='copy')return copy(id);
+  if(a==='refresh')return route(true);
+  busy=true;b.disabled=true;
+  try{
+    if(a==='provider'){
+      const purpose=st.user?'link':'login',proof=browserProof();
+      const flow=await api.providerStart(id,{purpose,browserProof:proof});
+      const url=new URL(flow.authorizationUrl);
+      if(url.protocol!=='https:'||url.hostname!==({google:'accounts.google.com',apple:'appleid.apple.com'})[id])throw Error('Invalid authorization URL');
+      sessionStorage.setItem('spyder.oauth',JSON.stringify({provider:id,purpose,proof,flowId:flow.flowId,expiresAt:Date.now()+flow.expiresIn*1000}));
+      location.assign(url.href);return;
+    }
+    if(a==='stepup'){st.user=await authenticatePasskey(api,{stepUp:true});await reloadSecurity();}
+    else if(a==='rotate'){st.user=await api.refreshIdentity();await reloadSecurity();}
+    else if(a==='revoke-key'){await api.revokePasskey(id);await reloadSecurity();}
+    else if(a==='revoke-session'){await api.revokeSession(id);await reloadSecurity();}
+    else if(a==='unlink'){await api.unlinkMethod(id);await reloadSecurity();}
+    else if(a==='logout'||a==='logout-all'){await api.end(a);channel?.postMessage('changed');signOut();return;}
+    else return;
+    toast('uiUpdated');
+  }catch(e){showError(codeFor(e));}
+  finally{busy=false;b.disabled=false;if(queued){queued=false;route(true);}}
+}
+async function submitIdentity(id,v){
+  const name=(v.handle||'').trim().toLowerCase().replace(/^@/,'');
+  if(['ui-create','ui-passkey-login','ui-provider-create','ui-pair-start','ui-account-delete'].includes(id)&&!isHandle(name))throw new RequestError(422);
+  if(id==='ui-create')setIdentityUser(await registerPasskey(api,{purpose:'create',handle:name,title:v.title.trim(),label:'Spyder Passkey'}),'#/start');
+  else if(id==='ui-passkey-login')setIdentityUser(await authenticatePasskey(api,{handle:name,stepUp:false}),'#/start');
+  else if(id==='ui-passkey-attach'){st.user=await registerPasskey(api,{purpose:'attach',label:v.label.trim(),...(v.legacyKey?{legacyKey:v.legacyKey.trim()}:{})});await reloadSecurity();}
+  else if(id==='ui-email-start'){
+    const purpose=st.user?'link':'login',proof=browserProof();
+    const r=await api.providerStart('email',{purpose,browserProof:proof,email:v.email.trim()});st.identityFlow={flowId:r.flowId,proof,purpose};draw();
+  }else if(id==='ui-email-finish'){
+    const f=st.identityFlow;if(!f)throw new RequestError(422);
+    await acceptProvider(await api.providerFinish('email',{purpose:f.purpose,flowId:f.flowId,browserProof:f.proof,code:v.code.trim()}),f.proof,f.purpose);
+  }else if(id==='ui-provider-create'){
+    const f=st.identityTicket;if(!f)throw new RequestError(422);
+    setIdentityUser(await api.providerCreate({ticket:f.ticket,browserProof:f.proof,handle:name,title:v.title.trim()}),'#/start');
+  }else if(id==='ui-pair-start'){st.identityPair=await api.pairStart(name);draw();}
+  else if(id==='ui-pair-claim'){
+    const f=st.identityPair;if(!f)throw new RequestError(422);
+    setIdentityUser(await api.pairClaim({flowId:f.flowId,secret:f.secret}),'#/start');
+  }else if(id==='ui-pair-approve'){await api.pairApprove(v.flowId.trim());await reloadSecurity();toast('uiUpdated');}
+  else if(id==='ui-key-start'){st.identityKey=await api.keyStart({purpose:'link',publicKey:v.publicKey.trim().toLowerCase()});draw();}
+  else if(id==='ui-key-finish'){const f=st.identityKey;if(!f)throw new RequestError(422);await api.keyFinish({purpose:'link',flowId:f.flowId,signature:v.signature.trim().toLowerCase()});st.identityKey=null;await reloadSecurity();}
+  else if(id==='ui-account-delete'){await api.deleteIdentity(name);channel?.postMessage('changed');signOut();}
+}
 async function submitForm(f) {
   const values=Object.fromEntries(new FormData(f));
+  if(f.id.startsWith('ui-'))return submitIdentity(f.id,values);
   if(f.id==='auth'){
     const handle=values.handle.trim().replace(/^@/,'').toLowerCase();
     if(!isHandle(handle))return showError('invalidHandle',f);
@@ -653,6 +848,15 @@ async function submitForm(f) {
     st.keys=null;
     const personal=st.spaces.find(s=>s.owner&&s.isDefault);
     go(personal?editPath(personal.spaceId):'#/app');
+  } else if(['sig-sign','sig-request','sig-verify'].includes(f.id)){
+    try{await submitSignature(f,values);}catch(e){
+      if(e.status===401&&st.user)throw e;
+      if(f.id==='sig-verify'){st.sigMatch=null;st.sigValid=false;st.sigPublic=null;draw();}
+      else showError(e.status?codeFor(e):'sigError',f);
+    }
+  } else if(f.id==='sig-revoke'){
+    if(!values.consent||!receiptId(f.dataset.id))throw Error('Invalid revoke');
+    await api.revokeSignature(f.dataset.id);st.sigRecords=await api.signatures();draw();
   } else if(f.id==='card-issue'||f.id==='card-revoke')await submitCard(f,values);
   else if(f.id==='editor')await saveDraft(f);
   else if(f.id==='grant'){
@@ -675,7 +879,7 @@ root.addEventListener('submit',async event=>{
   try {await run;}
   catch(error){
     if(stamp!==seq)return;
-    if(error.status===401 && st.user) return signOut(true);
+    if(error.status===401 && st.user && !f.id.startsWith('ui-')) return signOut(true);
     if([409,412].includes(error.status) && st.page==='studio'){
       st.conflict=true;draw(false,'[data-act="reload"]');
       root.querySelector('[data-act="reload"]')?.scrollIntoView({block:'center'});
@@ -690,12 +894,14 @@ root.addEventListener('submit',async event=>{
     if(queued){queued=false;route(true);}
   }
 });
+window.addEventListener('offline',()=>{if(st.page==='verify'){++stamp;st.sigPublic=null;st.sigValid=false;st.sigMatch=null;draw();}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&st.page==='verify'&&!busy)void route(true);});
 window.addEventListener('hashchange',()=>route());
 window.addEventListener('beforeunload',event=>{
   if(pending()){event.preventDefault();event.returnValue='';}
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
 channel?.addEventListener('message',()=>{
-  if(st.page!=='visitor'&&st.user)signOut(true);
+  if(!['visitor','verify'].includes(st.page)&&st.user)signOut(true);
 });
 draw();route();

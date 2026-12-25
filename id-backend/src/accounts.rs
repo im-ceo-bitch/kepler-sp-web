@@ -34,9 +34,9 @@ type Input<T> = std::result::Result<Json<T>, JsonRejection>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Registration {
-    handle: String,
-    title: String,
+pub(crate) struct Registration {
+    pub(crate) handle: String,
+    pub(crate) title: String,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -77,7 +77,12 @@ fn rotate_keys(db: &Connection, user: &str) -> Result<Keys> {
     Ok(keys)
 }
 
-fn authenticate(db: &Connection, name: &str, supplied: &str, recovery: bool) -> Result<String> {
+pub(crate) fn authenticate(
+    db: &Connection,
+    name: &str,
+    supplied: &str,
+    recovery: bool,
+) -> Result<String> {
     if !valid_token(supplied) || !handle(name) {
         return Err(Failure::UNAUTHORIZED);
     }
@@ -106,6 +111,13 @@ fn authenticate(db: &Connection, name: &str, supplied: &str, recovery: bool) -> 
 }
 
 fn new_account(db: &Connection, input: Registration) -> Result<String> {
+    new_account_with_id(db, input, random_token())
+}
+pub(crate) fn new_account_with_id(
+    db: &Connection,
+    input: Registration,
+    user: String,
+) -> Result<String> {
     let title = input.title.trim();
     if !handle(&input.handle)
         || title.is_empty()
@@ -123,7 +135,6 @@ fn new_account(db: &Connection, input: Registration) -> Result<String> {
     if !content.valid() {
         return Err(Failure::INVALID);
     }
-    let user = random_token();
     let space = random_token();
     if db.execute(
         "INSERT INTO accounts(id,handle) VALUES(?1,?2) ON CONFLICT(handle) DO NOTHING",
@@ -226,6 +237,9 @@ async fn register(
     h: HeaderMap,
     b: Input<Registration>,
 ) -> Result<Response> {
+    if s.origin() == "https://id.spyder.ac" {
+        return Err(Failure::FORBIDDEN);
+    }
     begin(s, h, Action::Register(decode(b)?)).await
 }
 async fn login(State(s): State<StateData>, h: HeaderMap, b: Input<Login>) -> Result<Response> {
@@ -249,9 +263,25 @@ fn remove_account(db: &Connection, p: &Principal, confirm: Login) -> Result<()> 
     if user != p.user_id {
         return Err(Failure::FORBIDDEN);
     }
+    purge_account(db, &user)
+}
+pub(crate) fn purge_account(db: &Connection, user: &str) -> Result<()> {
+    db.execute("DELETE FROM identity_flows WHERE account_id=?1", [user])?;
+    db.execute("DELETE FROM identity_methods WHERE account_id=?1", [user])?;
+    db.execute(
+        "UPDATE identity_passkeys SET revoked=1 WHERE account_id=?1",
+        [user],
+    )?;
+    db.execute("DELETE FROM identity_events WHERE account_id=?1", [user])?;
     // Child drafts, publications, archived markers and all grants on owned
     // spaces cascade. Remove grants received from other owners separately.
     db.execute("DELETE FROM space_members WHERE user_id=?1", [&user])?;
+    db.execute("DELETE FROM signature_receipts WHERE owner_id=?1", [&user])?;
+    db.execute("DELETE FROM signature_receipts WHERE signature IS NULL AND request_id IN (SELECT id FROM signature_requests WHERE sender_id=?1 OR recipient_id=?1)", [&user])?;
+    db.execute(
+        "DELETE FROM signature_requests WHERE sender_id=?1 OR recipient_id=?1",
+        [&user],
+    )?;
     db.execute("DELETE FROM spaces WHERE owner_id=?1", [&user])?;
     db.execute("DELETE FROM media WHERE owner_id=?1", [&user])?;
     db.execute("DELETE FROM local_credentials WHERE user_id=?1", [&user])?;
@@ -276,6 +306,7 @@ async fn end(s: StateData, h: HeaderMap, action: End) -> Result<Response> {
                     tx.execute("DELETE FROM sessions WHERE token_hash=?1", [hash(&token)])?;
                 }
                 action => {
+                    crate::universal::elevated_if_universal(&tx, &p)?;
                     if let End::Delete(confirm) = action {
                         remove_account(&tx, &p, confirm)?;
                     }

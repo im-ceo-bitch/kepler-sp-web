@@ -13,15 +13,15 @@ import { scanId } from '../src/core/cards.mjs';
 const loopback = '127.0.0.1';
 const root = fileURLToPath(new URL('../../',import.meta.url));
 const assets = new Map([
-  'connected.mjs', 'connected.css', 'cards.css', 'app.css', 'design.css',
-  'core/locale.mjs', 'core/preview.mjs', 'core/routes.mjs', 'core/client.mjs', 'core/strings.mjs', 'core/studio.mjs', 'core/cards.mjs', 'core/video.mjs', 'vendor/qr.mjs',
-  'ui/account.mjs', 'ui/card-center.mjs', 'ui/card-art.mjs', 'ui/studio-editor.mjs','ui/studio-render.mjs', 'ui/art.mjs', 'ui/icons.mjs', 'ui/views.mjs', 'ui/design.mjs',
+  'connected.mjs', 'connected.css', 'cards.css', 'signature.css', 'identity.css', 'app.css', 'design.css',
+  'core/locale.mjs', 'core/preview.mjs', 'core/routes.mjs', 'core/client.mjs', 'core/strings.mjs', 'core/studio.mjs', 'core/cards.mjs', 'core/video.mjs', 'core/signature.mjs', 'core/identity.mjs', 'vendor/qr.mjs',
+  'ui/account.mjs', 'ui/card-center.mjs', 'ui/card-art.mjs', 'ui/signature.mjs', 'ui/identity.mjs', 'ui/studio-editor.mjs','ui/studio-render.mjs', 'ui/art.mjs', 'ui/icons.mjs', 'ui/views.mjs', 'ui/design.mjs',
   'assets/SpyderSignature-v1.svg', 'assets/favicon-48.png', 'assets/founder.webp',
   'assets/spyder-symbol-black.png', 'assets/spyder-symbol-white.png'
 ].map(name=>['/'+name, new URL('../src/'+name,import.meta.url)]));
 const shell = new URL('../src/connected.html',import.meta.url);
-const routes = new Set(['home','signIn','onboarding','dashboard','spaces','studio','cards','print','share','business','people','settings','profile']);
-const localEntry=new Set(['/register','/recover']);
+const routes = new Set(['home','signIn','onboarding','dashboard','spaces','studio','cards','print','share','business','people','settings','security','profile','signature','document','requests','verify']);
+const localEntry=new Set(['/register','/recover','/legacy/login','/legacy/register','/auth/callback','/app/settings/security']);
 const mime = {
   '.html':'text/html; charset=utf-8', '.mjs':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8', '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml'
@@ -71,11 +71,12 @@ function proxy(req,res,port,webPort){
 }
 
 // The real port is assigned before connecting to the runtime, including when tests request port 0.
-export function createGateway(backendPort,ready=()=>true){
+export function createGateway(backendPort,ready=()=>true,webHost=loopback){
+  if(![loopback,"localhost"].includes(webHost))throw Error("Invalid local host");
   if(!Number.isInteger(backendPort)||backendPort<1||backendPort>65535)throw Error('Invalid runtime port');
   const server=createServer({headersTimeout:10000,requestTimeout:12000},async (req,res)=>{
     const port=req.socket.localPort;
-    const host=loopback+':'+port;
+    const host=webHost+':'+port;
     const read=['GET','HEAD'].includes(req.method);
     if(req.headersDistinct.host?.length!==1||req.headers.host!==host)return reject(res,421);
     if(!ready())return reject(res,503,'service_unavailable');
@@ -174,7 +175,8 @@ export async function launch({port=4174,dataDir=process.env.SPYDER_DATA_DIR||joi
     await new Promise(resolve=>probe.close(resolve));
     backendPort=await listen(probe,0);
   }
-  const server=createGateway(backendPort,()=>ready);
+  const webHost=process.env.SPYDER_DEV_HOST==="localhost"?"localhost":loopback;
+  const server=createGateway(backendPort,()=>ready,webHost);
   let webPort;
   try {
     webPort=await listen(server,port);
@@ -184,7 +186,7 @@ export async function launch({port=4174,dataDir=process.env.SPYDER_DATA_DIR||joi
       probe.closeAllConnections();
     });
   }
-  const origin='http://'+loopback+':'+webPort;
+  const origin='http://'+webHost+':'+webPort;
   let child;
   try {
     child=spawn(executable,['serve'],{

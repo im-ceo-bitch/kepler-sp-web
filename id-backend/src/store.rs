@@ -41,7 +41,7 @@ pub(crate) fn hash(s: &str) -> String {
 pub struct Principal {
     pub user_id: String,
     pub handle: String,
-    token_hash: String,
+    pub(crate) token_hash: String,
     csrf_hash: String,
 }
 #[derive(Serialize)]
@@ -69,7 +69,7 @@ impl Store {
         }
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let version: i64 = tx.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        if !(0..=4).contains(&version) {
+        if !(0..=6).contains(&version) {
             return Err(Failure::INTERNAL);
         }
         if version == 0 {
@@ -89,7 +89,17 @@ impl Store {
             tx.execute_batch(include_str!("../migrations/004.sql"))?;
             tx.pragma_update(None, "user_version", 4)?;
         }
-        crate::ops::check_layout(&tx, 4)?;
+        if version < 5 {
+            crate::ops::check_layout(&tx, 4)?;
+            tx.execute_batch(include_str!("../migrations/005.sql"))?;
+            tx.pragma_update(None, "user_version", 5)?;
+        }
+        if version < 6 {
+            crate::ops::check_layout(&tx, 5)?;
+            tx.execute_batch(include_str!("../migrations/006.sql"))?;
+            tx.pragma_update(None, "user_version", 6)?;
+        }
+        crate::ops::check_layout(&tx, 6)?;
         tx.commit()?;
         Ok(Self(Arc::new(Mutex::new(c))))
     }
@@ -422,6 +432,15 @@ impl Store {
                 return Ok(false);
             }
             tx.execute("DELETE FROM sessions WHERE expires_at<=?1", [now])?;
+            tx.execute(
+                "DELETE FROM signature_receipts WHERE signature IS NULL AND expires_at<=?1",
+                [now],
+            )?;
+            tx.execute("DELETE FROM identity_flows WHERE expires_at<=?1", [now])?;
+            tx.execute(
+                "DELETE FROM identity_otp_limits WHERE sent_at<=?1",
+                [now - 86400],
+            )?;
             tx.execute("DELETE FROM media WHERE expires_at<=?1", [now])?;
             Self::collect_studio_assets(&tx, now)?;
             tx.execute(

@@ -131,7 +131,7 @@ async fn credential_issuer_explicit_only_and_origin_restricted() {
         "https://id.example.org/path",
         "https://user@example.org",
         "https://foo..org",
-        "http://localhost:5000",
+        "http://localhost:0",
     ] {
         assert!(state(&db).with_web_accounts(bad.to_string()).is_err());
     }
@@ -440,7 +440,7 @@ async fn migration_from_v1_preserves_imported_accounts_without_issuing_local_acc
         db.run(|c| Ok(c.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))?))
             .await
             .unwrap(),
-        4
+        6
     );
     assert!(Store::open(&restored).is_ok());
 }

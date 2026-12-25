@@ -70,18 +70,22 @@ export function contactFile(card, url) {
   lines.push('URL:'+clean(url),'END:VCARD');
   return lines.join('\r\n')+'\r\n';
 }
+function signatureToken(id){
+  if(!/^[a-f0-9]{32}$/.test(id))throw new RequestError(404);
+  return id;
+}
 export function createClient(transport=globalThis.fetch.bind(globalThis)) {
   let csrf=null;
   const endpoint=id=>{
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(id)) throw new RequestError(422);
     return '/spaces/'+id;
   };
-  async function request(path,method='GET',data,expected) {
+  async function request(path,method='GET',data,expected,anonymous=false) {
     const read=method==='GET', guest=path.startsWith('/public/');
     const headers={Accept:'application/json'};
     if(!read) {
       if(data!==undefined) headers['Content-Type']=data instanceof Blob?'application/octet-stream':'application/json';
-      if(!['/auth/login','/auth/register','/auth/recover'].includes(path)) {
+      if(!anonymous&&!['/auth/login','/auth/register','/auth/recover'].includes(path)) {
         if (!csrf) throw new RequestError(401);
         headers['X-CSRF-Token']=csrf;
       }
@@ -129,6 +133,35 @@ export function createClient(transport=globalThis.fetch.bind(globalThis)) {
       if(!['publish','unpublish','archive','restore'].includes(action)) throw new RequestError(422);
       return request(endpoint(id)+'/'+action,'POST',{expectedVersion});
     },
+    identityCapabilities:()=>request('/public/identity/capabilities'),
+    identityProfile:()=>request('/identity/profile'),
+    identitySecurity:()=>request('/identity/security'),
+    identityName:name=>request('/public/identity/name/'+encodeURIComponent(name)),
+    passkeyRegisterStart:input=>request('/identity/passkey/register/start','POST',input,undefined,input.purpose==='create'),
+    async passkeyRegisterFinish(input){return remember(await request('/identity/passkey/register/finish','POST',input,undefined,input.purpose==='create'));},
+    passkeyAuthStart:input=>request('/identity/passkey/auth/start','POST',input,undefined,!input.stepUp),
+    async passkeyAuthFinish(input){return remember(await request('/identity/passkey/auth/finish','POST',input,undefined,!input.stepUp));},
+    providerStart:(provider,input)=>request('/identity/provider/'+provider+'/start','POST',input,undefined,input.purpose==='login'),
+    async providerFinish(provider,input){const result=await request('/identity/provider/'+provider+'/finish','POST',input,undefined,input.purpose==='login');return result.csrfToken?{user:remember(result)}:result;},
+    async providerCreate(input){return remember(await request('/identity/provider/create','POST',input,undefined,true));},
+    async refreshIdentity(){return remember(await request('/identity/session/refresh','POST',{}));},
+    revokePasskey:id=>request('/identity/passkeys/'+id,'DELETE'),
+    revokeSession:id=>request('/identity/sessions/'+id,'DELETE'),
+    unlinkMethod:provider=>request('/identity/methods/'+provider,'DELETE'),
+    deleteIdentity:handle=>request('/identity/account/delete','POST',{handle}),
+    pairStart:handle=>request('/identity/pair/start','POST',{handle},undefined,true),
+    pairApprove:flowId=>request('/identity/pair/approve','POST',{flowId}),
+    async pairClaim(input){return remember(await request('/identity/pair/claim','POST',input,undefined,true));},
+    keyStart:input=>request('/identity/key/start','POST',input,undefined,input.purpose==='login'),
+    keyFinish:input=>request('/identity/key/finish','POST',input,undefined,input.purpose==='login'),
+    signatures:()=>request('/signatures'),
+    prepareSignature:input=>request('/signatures','POST',input),
+    completeSignature:(id,signature)=>request('/signatures/'+signatureToken(id)+'/complete','POST',{signature}),
+    revokeSignature:id=>request('/signatures/'+signatureToken(id),'DELETE'),
+    verifySignature:id=>request('/public/signatures/'+signatureToken(id)),
+    signingRequests:()=>request('/signature/requests'),
+    createSigningRequest:input=>request('/signature/requests','POST',input),
+    closeSigningRequest:id=>request('/signature/requests/'+signatureToken(id),'DELETE'),
     cards:id=>request(endpoint(id)+'/cards'),
     issueCard:(id,label)=>request(endpoint(id)+'/cards','POST',{label}),
     revokeCard:(id,card)=>{

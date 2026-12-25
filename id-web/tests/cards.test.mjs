@@ -15,10 +15,11 @@ const state={space:s,spaces:[s],cardId:s.spaceId,cardOrigin:origin,cardRecord:{s
 test('card links are restricted to an approved origin and an exact space or opaque ID',()=>{
   assert.equal(profileURL(origin,pub),origin+'/@aziz/auto');
   assert.equal(physicalURL(origin,id),origin+'/c/'+id);
+  assert.equal(physicalURL('http://localhost:4174',id),'http://localhost:4174/c/'+id);
   assert.equal(scanId('/c/'+id),id);
   for(const bad of ['../c/'+id,'/c/'+id+'/','/c/'+id+'?x','/c/'+id.toUpperCase()])assert.equal(scanId(bad),null);
   assert.ok(cardToken(id));
-  for(const bad of ['https://evil.example','http://localhost:4174','https://id.spyder.ac.evil.example','https://id.spyder.ac@evil.example'])assert.throws(()=>physicalURL(bad,id));
+  for(const bad of ['https://evil.example','http://localhost.evil.example:4174','https://id.spyder.ac.evil.example','https://id.spyder.ac@evil.example'])assert.throws(()=>physicalURL(bad,id));
   assert.throws(()=>profileURL(origin,{handle:'api',slug:'auto'}));
   assert.throws(()=>qrFor(origin+'/v1/session'));
   assert.ok(validLabel('  Карта  '));assert.ok(!validLabel('  ')&&!validLabel('x\n')); // trimming leading/trailing whitespace is allowed

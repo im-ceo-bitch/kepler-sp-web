@@ -1,6 +1,6 @@
-# Spyder ID Runtime · Accounts, Spaces, Studio & Cards
+# Spyder ID Runtime · Accounts, Spaces, Studio, Cards & Signature
 
-Сервер блоков 02–06 работает на Rust 1.90, Axum, Tokio и SQLite через rusqlite. SQLite собирается как встроенная C-библиотека. Локальный стенд работает независимо от блокчейна, внешнего провайдера входа и сайтов Network/CEO.
+Сервер блоков 02–07 работает на Rust 1.90, Axum, Tokio и SQLite через rusqlite. SQLite собирается как встроенная C-библиотека. Локальный стенд работает независимо от блокчейна, внешнего провайдера входа и сайтов Network/CEO.
 
 ## Открыть кабинет с сохранением данных
 
@@ -35,7 +35,7 @@ node id-web/scripts/connected.mjs
 
 ## Резервные копии и миграция
 
-При открытии базы сервер автоматически применяет миграции [001](migrations/001.sql), [002](migrations/002.sql), [003](migrations/003.sql) и [004](migrations/004.sql). Версия 2 добавляет таблицы для локальных ключей и архива пространств. Версия 3 добавляет фотографии Studio. Версия 4 добавляет постоянные и отзываемые ссылки физических NFC-карт. Снимок SQLite включает эти JPEG; JSON-выгрузка карточки не заменяет полный снимок. Перед обновлением существующей базы создайте снимок. Команды ниже для Unix используют выделенный каталог и восстанавливают копию в отдельный новый путь. Выполняйте их из корня репозитория, указав исходный каталог данных, если меняли его при запуске.
+При открытии базы сервер автоматически применяет миграции [001](migrations/001.sql), [002](migrations/002.sql), [003](migrations/003.sql) [004](migrations/004.sql) и [005](migrations/005.sql). Версия 2 добавляет таблицы для локальных ключей и архива пространств. Версия 3 добавляет фотографии Studio. Версия 4 добавляет постоянные и отзываемые ссылки физических NFC-карт. Версия 5 добавляет detached-подписи и запросы подписи. Снимок SQLite включает эти JPEG; JSON-выгрузка карточки не заменяет полный снимок. Перед обновлением существующей базы создайте снимок. Команды ниже для Unix используют выделенный каталог и восстанавливают копию в отдельный новый путь. Выполняйте их из корня репозитория, указав исходный каталог данных, если меняли его при запуске.
 
 ```sh
 export SPYDER_ENV=dev
@@ -60,4 +60,10 @@ node id-web/scripts/check-connected.mjs
 
 [План из восьми блоков](../docs/spyder-id/ROADMAP-8-BLOCKS.md) · [Исходная архитектура сервера](../docs/spyder-id/02-runtime.md)
 
-[Studio и ограничения хранения](../docs/spyder-id/05-studio.md) · [Spyder Card 06](../docs/spyder-id/06-cards.md) · [Актуальный контракт API](../docs/spyder-id/06-openapi.json)
+[Studio и ограничения хранения](../docs/spyder-id/05-studio.md) · [Spyder Card 06](../docs/spyder-id/06-cards.md) · [Актуальный контракт API](../docs/spyder-id/07-openapi.json)
+
+[Spyder Signature 07](../docs/spyder-id/07-signature.md): WebCrypto P-256 + проверка RustCrypto, ключ неэкспортируемый на устройстве, SHA-256 оригинала, запросы и отзыв. Юридическая идентификация и сеть не подключены.
+
+## 07A: Universal Identity 1.0
+
+See [07A architecture, API, deployment and limitations](../docs/spyder-id/07a-universal-identity.md). Canonical HTTPS RP ID is id.spyder.ac. Use the explicit localhost development host for testing Passkeys: `SPYDER_DEV_HOST=localhost ./id-web/start-local.sh` from repository root. The original 127.0.0.1 pilot remains available via /#/legacy/login and /#/legacy/register. Production OAuth/OTP, Associated Domains, real iOS client, and chain integration require configuration and release verification.

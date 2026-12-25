@@ -1,0 +1,48 @@
+.identity-entry{display:grid;grid-template-columns:1fr minmax(0,460px);gap:clamp(28px,6vw,92px);align-items:center;padding-top:clamp(24px,6vw,80px);padding-bottom:60px}
+.identity-art{position:relative;isolation:isolate;display:grid;justify-items:center;text-align:center;gap:16px;min-width:0}
+.identity-art .identity-halo{position:absolute;z-index:-1;inset:10% 2%;background:radial-gradient(ellipse,rgba(220,30,45,.15),transparent 68%);filter:blur(28px);pointer-events:none}
+.identity-art h2{font-size:clamp(26px,5vw,44px);letter-spacing:-.05em;margin:0}
+.identity-art p,.identity-panel p,.identity-genesis p,.identity-security>p{color:var(--second);line-height:1.55}
+.identity-panel{padding:clamp(18px,3vw,30px);border:1px solid var(--border);border-radius:28px;background:var(--panel);min-width:0}
+.identity-panel h1,.identity-hero h1{font-size:clamp(31px,5vw,54px);letter-spacing:-.055em;line-height:1.03;margin:12px 0}
+.identity-panel h2{margin:0 0 12px;font-size:20px;letter-spacing:-.025em}
+.identity-mark{font-size:11px;letter-spacing:.13em;font-weight:700;color:var(--hot)}
+.identity-form{margin:18px 0;max-width:100%;min-width:0}
+.identity-form .pill{width:100%}
+.identity-providers{display:grid;gap:8px;margin:12px 0}
+.identity-panel>.pill{margin:4px 4px 4px 0}
+.identity-panel .pill:disabled{opacity:.42;cursor:not-allowed}
+.identity-divider{height:1px;background:var(--border);margin:20px 0}
+.identity-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.identity-links a{font-size:12px}
+.identity-genesis,.identity-security{max-width:760px;margin:auto;display:grid;gap:16px;padding-bottom:24px}
+.identity-hero{padding:26px 0}
+.identity-hero strong{font-size:22px;overflow-wrap:anywhere}
+.identity-steps{list-style:none;padding:0;margin:0;border:1px solid var(--border);border-radius:26px;background:var(--panel);overflow:hidden}
+.identity-steps li{display:flex;gap:15px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border)}
+.identity-steps li:last-child{border-bottom:0}
+.identity-steps p,.identity-row p{margin:4px 0;font-size:13px}
+.identity-number{width:28px;height:28px;border:1px solid var(--border);border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;color:var(--second)}
+.identity-dot{margin-left:auto;width:9px;height:9px;flex:none;border-radius:50%;background:var(--second);opacity:.45}
+.identity-dot[data-state="done"]{background:#158353;opacity:1}
+.identity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.identity-row>.pill{flex:none}
+.identity-code{padding:14px;border:1px solid var(--border);border-radius:16px;margin:12px 0;overflow-wrap:anywhere}
+.identity-code code{display:block;white-space:pre-wrap;margin:12px 0;font-size:12px}
+@media(max-width:760px){.identity-entry{grid-template-columns:minmax(0,1fr);padding-top:14px;gap:22px}.identity-art{display:none}.identity-panel{border-radius:22px}.identity-row{flex-wrap:wrap}.identity-entry .identity-panel{margin:auto;width:100%;max-width:480px}}
+/* Keep access methods visible alongside the primary action on compact displays. */
+.identity-entry{padding-top:clamp(16px,3vw,40px);gap:clamp(24px,5vw,76px);min-height:calc(100dvh - 90px)}
+.identity-art{width:min(100%,550px);justify-self:center}
+.identity-entry .identity-panel{padding:clamp(18px,2.4vw,28px)}
+.identity-entry .identity-panel h1{font-size:clamp(28px,3.3vw,42px);margin:0 0 10px}
+.identity-entry .identity-form{gap:12px;margin:14px 0}
+.identity-entry .identity-divider{margin:12px 0}
+.identity-entry .identity-providers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.identity-entry .identity-providers .pill:last-child{grid-column:1/-1}
+.identity-entry .identity-providers .pill{font-size:14px;padding-inline:10px;white-space:normal}
+.identity-entry .identity-links .pill{min-height:40px;padding:8px 12px;white-space:normal}
+.identity-genesis .identity-hero{padding:12px 0}
+.identity-genesis .identity-hero h1{margin:8px 0 10px;font-size:clamp(30px,4vw,44px)}
+.identity-security>h1{margin:0}
+.identity-steps li{padding:11px 16px}
+@media(max-width:760px){.identity-entry{min-height:0;padding-top:8px}.identity-entry .identity-providers{grid-template-columns:minmax(0,1fr)}.identity-entry .identity-panel h1{font-size:30px}}

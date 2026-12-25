@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { launch } from './connected.mjs';
 import { createClient, pathFor, toCard, toInput } from '../src/core/client.mjs';
 
+import { generateKey, documentFingerprint, signProof, verifyReceipt } from '../src/core/signature.mjs';
+
 const dataDir=await mkdtemp(join(tmpdir(),'spyder-id-connected-'));
 let server;
 
@@ -92,6 +94,45 @@ try{
   const direct=await visitor.visitor(handle,'business');
   assert.equal(direct.snapshot.content.title,'Автосалон');
   assert.deepEqual(direct.published.map(item=>item.slug),['personal']);
+  const content=new Blob(['Original document, exact bytes']);
+  const fingerprint=await documentFingerprint(content);
+  const signerKey=await generateKey(),memberKey=await generateKey();
+  const prepare={label:'Private contract label',...fingerprint,spaceId:id,requestId:null,publicKey:signerKey.publicKey};
+  await rejected(member.prepareSignature({...prepare,publicKey:memberKey.publicKey}),404);
+  await rejected(visitor.prepareSignature(prepare),401);
+  const proof=await owner.prepareSignature(prepare);
+  await rejected(visitor.verifySignature(proof.receiptId),404);
+  const signature=await signProof(proof,signerKey,{...fingerprint,handle,scope:'business',space:'business',business:'Автосалон'});
+  await rejected(member.completeSignature(proof.receiptId,signature),404);
+  await rejected(owner.completeSignature(proof.receiptId,'00'.repeat(64)),422);
+  const receipt=await owner.completeSignature(proof.receiptId,signature);
+  assert.ok(await verifyReceipt(receipt,proof.receiptId));
+  assert.equal(receipt.identity,'local-account');assert.equal(receipt.anchor,'not-anchored');
+  assert.deepEqual(await owner.completeSignature(proof.receiptId,signature),receipt);
+  const publicReceipt=await visitor.verifySignature(proof.receiptId);
+  assert.deepEqual(publicReceipt,receipt);
+  assert.ok(!JSON.stringify(publicReceipt).includes('Private contract label'));
+  assert.equal((await fetch(server.origin+'/verify/'+proof.receiptId)).status,200);
+  assert.equal((await owner.signatures())[0].label,'Private contract label');
+  assert.deepEqual(await member.signatures(),[]);
+  await rejected(member.revokeSignature(proof.receiptId),404);
+  assert.equal(await verifyReceipt({...receipt,proof:{...receipt.proof,digest:'0'.repeat(64)}},proof.receiptId),false);
+  // Recipient must sign the identical bytes, then sender can open the public receipt.
+  const request=await owner.createSigningRequest({recipient:'pilot-two',label:'Agreement',...fingerprint});
+  assert.equal((await member.signingRequests())[0].id,request.id);
+  await rejected(owner.prepareSignature({...prepare,spaceId:null,requestId:request.id}),404);
+  await rejected(member.prepareSignature({...prepare,spaceId:null,requestId:request.id,digest:'f'.repeat(64),publicKey:memberKey.publicKey}),404);
+  const responseProof=await member.prepareSignature({...prepare,label:'My signed agreement',spaceId:null,requestId:request.id,publicKey:memberKey.publicKey});
+  const responseSignature=await signProof(responseProof,memberKey,{...fingerprint,handle:'pilot-two',scope:'personal'});
+  const signedRequest=await member.completeSignature(responseProof.receiptId,responseSignature);
+  assert.ok(await verifyReceipt(signedRequest,responseProof.receiptId));
+  assert.equal((await owner.signingRequests())[0].receiptId,responseProof.receiptId);
+  await rejected(member.prepareSignature({...prepare,spaceId:null,requestId:request.id,publicKey:memberKey.publicKey}),404);
+  const cancel=await owner.createSigningRequest({recipient:'pilot-two',label:'Cancel me',...fingerprint});
+  const pending=await member.prepareSignature({...prepare,spaceId:null,requestId:cancel.id,publicKey:memberKey.publicKey});
+  const pendingSig=await signProof(pending,memberKey,{...fingerprint,handle:'pilot-two',scope:'personal'});
+  await owner.closeSigningRequest(cancel.id);
+  await rejected(member.completeSignature(pending.receiptId,pendingSig),404);
   await owner.grant(id,'pilot-two');
   await rejected(member.draft(id),404);
   await owner.transition(id,'unpublish',changed.version);
@@ -116,6 +157,11 @@ try{
   assert.deepEqual(Buffer.from(await (await publicPhoto()).arrayBuffer()),jpeg);
   assert.equal((await visitor.visitor(handle)).snapshot.content.bio,'Публичная версия');
   assert.equal((await visitor.resolveCard(card.id)).content.bio,'Публичная версия');
+  assert.deepEqual(await visitor.verifySignature(proof.receiptId),receipt);
+  await returning.revokeSignature(proof.receiptId);
+  const revoked=await visitor.verifySignature(proof.receiptId);
+  assert.ok(revoked.revokedAt&&await verifyReceipt(revoked,proof.receiptId));
+  await rejected(returning.completeSignature(proof.receiptId,signature),409);
   await returning.revokeCard(personal.spaceId,card.id);
   await rejected(visitor.resolveCard(card.id),404);
   assert.equal((await returning.cards(personal.spaceId))[0].revoked,true);
@@ -129,6 +175,9 @@ try{
   await rejected(visitor.visitor(handle),404);
   assert.equal((await publicPhoto()).status,404);
   await rejected(visitor.resolveCard(remainingCard.id),404);
+  await rejected(visitor.verifySignature(proof.receiptId),404);
+  assert.ok(await verifyReceipt(await visitor.verifySignature(responseProof.receiptId),responseProof.receiptId));
+  console.log('PASS: WebCrypto ↔ Rust ECDSA, opaque receipt, private label, request permissions, replay, restart, revocation and deletion');
   console.log('PASS: local gateway, two accounts, studio upload, hidden contacts, public media, NFC links and revocation, permissions, draft conflict, publication, archive, restart, recovery and deletion');
 }finally{
   await server?.close();

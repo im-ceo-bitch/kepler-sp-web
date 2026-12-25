@@ -21,6 +21,7 @@ const paths = {
   settings: 'M4 7h4m4 0h8M4 17h9m4 0h3M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   edit: 'm4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Zm10-10 5 5',
   check: 'm4 12 5 5L20 6',
+  signature: 'M5 20h14M5 15l4-9 3 9 3-5 4 5',
   nfc: 'M5 10q1.5 2 0 4M9 7.5q3 4.5 0 9M13 5q5 7 0 14M17 2q7 10 0 20'
 };
 export const icon = name => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;

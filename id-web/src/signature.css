@@ -1,0 +1,57 @@
+/* Signature uses the established Spyder shell, original asset, and semantic state colors. */
+.sig-hero {display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 32px;border:1px solid var(--border);border-radius:28px;background:var(--panel);margin:22px 0 18px;min-width:0}
+.sig-hero h1 {margin:0 0 12px;font-size:clamp(28px,4vw,42px);letter-spacing:-.045em}
+.sig-hero p,.sig-public-intro p {max-width:580px;line-height:1.5;color:var(--second);margin:0}
+.sig-hero img,.sig-certificate img,.sig-public-intro img {object-fit:contain;background:#fff;border-radius:22px;padding:8px;flex:none}
+.sig-meta {margin-top:14px;font-size:13px;color:var(--second)}
+.workspace .sig-tabs {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.workspace .sig-tabs a {display:block;text-align:center;padding:12px 18px;white-space:normal;font-size:14px;border:1px solid var(--border)}
+.sig-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.sig-grid>div {display:grid;gap:18px;min-width:0}
+.sig-panel,.sig-form {display:grid;gap:16px;min-width:0;padding:24px;border:1px solid var(--border);border-radius:24px;background:var(--panel);align-content:start}
+.sig-panel h2,.sig-form h2 {margin:0;font-size:21px;letter-spacing:-.025em}
+.sig-panel p,.sig-form p,.sig-form small {margin:0;color:var(--second);line-height:1.45}
+.sig-form select {width:100%;min-width:0;height:48px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+.sig-file {border:1px dashed var(--border);border-radius:16px;padding:16px;min-width:0}
+.sig-file input {max-width:100%;height:auto;min-height:44px;padding:9px;font-size:14px}
+.sig-consent {line-height:1.4;font-size:14px;align-items:start!important}
+.sig-row {display:grid;grid-template-columns:36px minmax(0,1fr) auto 16px;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--border)}
+.sig-row strong,.sig-row small,.sig-request strong,.sig-request small {display:block;overflow-wrap:anywhere}
+.sig-row small,.sig-request small {color:var(--second);margin-top:5px;font-size:12px}
+.sig-row-icon {display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--soft)}
+.sig-state {font-size:11px;border-radius:999px;padding:5px 9px;background:var(--soft);white-space:nowrap;color:var(--second)}
+.sig-state[data-state=issued] {color:var(--ink)}
+.sig-state[data-state=revoked] {color:var(--hot);background:var(--brand-tint)}
+.sig-request {border-top:1px solid var(--border);padding:14px 0 0}
+.sig-actions {display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.sig-detail-head {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 20px}
+.sig-detail-head h1 {min-width:0;overflow-wrap:anywhere;margin:0}
+.sig-certificate {justify-items:center;text-align:center}
+.sig-certificate h2 {overflow-wrap:anywhere}
+.sig-certificate canvas {background:#fff;border-radius:8px;width:144px;height:144px}
+.sig-certificate small {color:var(--second);line-height:1.5}
+.sig-proof {margin:0;display:grid;gap:0;min-width:0}
+.sig-proof div {padding:12px 0;border-bottom:1px solid var(--border);display:grid;gap:5px;min-width:0}
+.sig-proof dt {font-size:12px;color:var(--second)}
+.sig-proof dd {margin:0;overflow-wrap:anywhere;font-weight:550;font-size:14px}
+.sig-proof .sig-code {font-weight:400;font-size:12px;word-break:break-all}
+.sig-public {max-width:680px;padding-block:34px 60px;display:grid;gap:18px}
+.sig-public-intro {text-align:center;display:grid;justify-items:center;gap:10px}
+.sig-public-intro h1 {margin:0;font-size:clamp(28px,5vw,38px)}
+.sig-public .sig-panel {padding:28px}
+.sig-result {border-left:3px solid var(--border);padding-left:16px;display:grid;gap:7px}
+.sig-result[data-state=match] {border-color:#26965c}
+.sig-result[data-state=revoked],.sig-result[data-state=mismatch] {border-color:var(--hot)}
+.sig-disclaimer {font-size:13px;color:var(--second);line-height:1.5}
+@media(max-width:1000px){.sig-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .live-workspace aside>nav {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .live-workspace aside>nav a {font-size:10px}
+  .sig-hero{padding:18px;gap:12px;border-radius:21px}
+  .sig-hero img{width:78px;height:78px;border-radius:15px;padding:4px}
+  .sig-hero h1{font-size:25px}
+  .sig-panel,.sig-form,.sig-public .sig-panel{padding:17px}
+  .sig-row{grid-template-columns:30px minmax(0,1fr) auto;gap:7px}
+  .sig-row>.icon{display:none}
+}
+@media(max-width:360px){.sig-hero{align-items:start}.sig-hero img{width:52px;height:52px}.sig-hero h1{font-size:22px}.sig-state{padding:4px 6px}.live-workspace aside>nav a{font-size:9px}}

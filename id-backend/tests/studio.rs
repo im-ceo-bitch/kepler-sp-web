@@ -354,7 +354,7 @@ async fn version_two_migration_and_studio_backup() {
             .run(|db| Ok(db.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))?))
             .await
             .unwrap(),
-        4
+        6
     );
     drop(store);
     let backup = dir.path().join("backup.sqlite");
@@ -579,7 +579,7 @@ async fn physical_card_quota_csrf_archive_and_migration() {
             .run(|c| Ok(c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))?))
             .await
             .unwrap(),
-        4
+        6
     );
     drop(migrated);
     let backup = root.path().join("copy.sqlite");
