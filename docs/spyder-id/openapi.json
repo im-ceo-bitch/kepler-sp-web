@@ -1,0 +1,265 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Spyder ID • Проект веб-API блока 01",
+    "version": "0.1.0",
+    "description": "Контракт для обсуждения с командой серверной части. Адрес условный. Реализация, выдача сессии и проверка полномочий появятся в следующих блоках. Для всех ответов в первой версии предусмотрен Cache-Control: no-store. Поддержка блокчейна для этих операций не требуется."
+  },
+  "servers": [
+    { "url": "https://id.example.invalid", "description": "Только пример. Не подключён к сервису." }
+  ],
+  "security": [{ "session": [] }],
+  "paths": {
+    "/v1/session": {
+      "get": {
+        "operationId": "getSession",
+        "summary": "Проверить текущую сессию кабинета",
+        "responses": {
+          "200": {
+            "description": "Текущий пользователь и привязанный к сессии токен для изменения данных",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Session" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/public/{handle}": {
+      "get": {
+        "operationId": "getPublishedSpace",
+        "summary": "Получить доступное посетителю пространство",
+        "description": "Запрос без учётных данных. Сервер исключает зарезервированные имена и возвращает только опубликованные поля выбранного пространства. При отсутствии параметра берётся явно назначенное публичное пространство по умолчанию. Для unlisted нужен прямой адрес с параметром space. Закрытые, снятые с публикации и неизвестные ресурсы дают одинаковый ответ 404.",
+        "security": [],
+        "parameters": [
+          { "in": "path", "name": "handle", "required": true, "schema": { "$ref": "#/components/schemas/Label" } },
+          { "in": "query", "name": "space", "schema": { "$ref": "#/components/schemas/Label" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Публичный снимок без идентификаторов учётной записи, черновика и списков разрешений",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PublicSpace" } } }
+          },
+          "404": { "$ref": "#/components/responses/Unavailable" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/spaces": {
+      "get": {
+        "operationId": "listSpaces",
+        "summary": "Показать пространства, доступные текущему пользователю",
+        "description": "Сервер фильтрует по действующему членству и правам. Поля разрешений нужны для показа кнопок. Каждое действие требует отдельной серверной проверки.",
+        "responses": {
+          "200": {
+            "description": "Список может быть пустым",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SpaceSummary" } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/draft": {
+      "parameters": [{ "$ref": "#/components/parameters/SpaceId" }],
+      "get": {
+        "operationId": "getDraft",
+        "summary": "Прочитать черновик при наличии разрешения readDraft",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Draft" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/Unavailable" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "put": {
+        "operationId": "saveDraft",
+        "summary": "Заменить редактируемые поля черновика с разрешением edit",
+        "description": "Сервер проверяет источник запроса, токен и полномочия, атомарно сравнивает ETag и сохраняет новую версию. Опубликованный снимок остаётся прежним. При конфликте клиент сохраняет локальные правки и запрашивает актуальную версию.",
+        "parameters": [
+          { "$ref": "#/components/parameters/Csrf" },
+          { "in": "header", "name": "If-Match", "required": true, "description": "Один сильный ETag из последнего ответа Draft", "schema": { "$ref": "#/components/schemas/DraftTag" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DraftInput" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Draft" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/Unavailable" },
+          "412": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "428": { "$ref": "#/components/responses/PreconditionRequired" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/spaces/{spaceId}/publish": {
+      "parameters": [{ "$ref": "#/components/parameters/SpaceId" }],
+      "post": {
+        "operationId": "publishSpace",
+        "summary": "Опубликовать проверенную версию с разрешением publish",
+        "description": "Проверить источник запроса, токен и право публикации. Атомарно сопоставить expectedVersion с текущей версией черновика. Повтор этой же публикации возвращает прежний результат. Режим private исключает выдачу через публичный API. При смене доступности инвалидировать прежние публичные представления.",
+        "parameters": [{ "$ref": "#/components/parameters/Csrf" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false, "required": ["expectedVersion"],
+            "properties": { "expectedVersion": { "$ref": "#/components/schemas/Version" } }
+          } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Фактически опубликованная версия и доступность",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+            "content": { "application/json": { "schema": {
+              "type": "object", "additionalProperties": false, "required": ["version", "visibility"],
+              "properties": {
+                "version": { "$ref": "#/components/schemas/Version" },
+                "visibility": { "$ref": "#/components/schemas/Visibility" }
+              }
+            } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/Unavailable" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey", "in": "cookie", "name": "__Host-spyder_session",
+        "description": "Сессионный cookie только для хоста кабинета. Secure, HttpOnly, SameSite=Lax, Path=/, без Domain. Публичные поддомены не используют сессию."
+      }
+    },
+    "headers": {
+      "NoStore": { "required": true, "schema": { "type": "string", "const": "no-store" } }
+    },
+    "parameters": {
+      "SpaceId": { "name": "spaceId", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+      "Csrf": {
+        "name": "X-CSRF-Token", "in": "header", "required": true,
+        "description": "Токен из GET /v1/session. Дополнительно проверять точное соответствие Origin хосту кабинета.",
+        "schema": { "type": "string", "minLength": 1 }
+      }
+    },
+    "responses": {
+      "Draft": {
+        "description": "Черновик и его текущий сильный ETag",
+        "headers": {
+          "Cache-Control": { "$ref": "#/components/headers/NoStore" },
+          "ETag": { "required": true, "schema": { "$ref": "#/components/schemas/DraftTag" } }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Draft" } } }
+      },
+      "Unauthorized": {
+        "description": "Требуется действующая сессия",
+        "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Forbidden": {
+        "description": "Отказ в действии по доступному ресурсу либо отклонён запрос изменения",
+        "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Unavailable": {
+        "description": "Ресурс недоступен. Единый код unavailable без раскрытия владельца и причины",
+        "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Invalid": {
+        "description": "Некорректные данные",
+        "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "PreconditionRequired": {
+        "description": "Для сохранения требуется If-Match",
+        "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Conflict": {
+        "description": "Версия изменилась, действие не выполнено",
+        "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Error": {
+        "description": "Прочая ошибка запроса или сервиса",
+        "headers": { "Cache-Control": { "$ref": "#/components/headers/NoStore" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    },
+    "schemas": {
+      "Id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" },
+      "Label": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" },
+      "Version": { "type": "integer", "minimum": 1 },
+      "Visibility": { "type": "string", "enum": ["public", "unlisted", "private"] },
+      "DraftTag": { "type": "string", "pattern": "^\u0022[A-Za-z0-9_-]+\u0022$" },
+      "Session": {
+        "type": "object", "additionalProperties": false, "required": ["userId", "handle", "csrfToken"],
+        "properties": {
+          "userId": { "$ref": "#/components/schemas/Id" },
+          "handle": { "$ref": "#/components/schemas/Label" },
+          "csrfToken": { "type": "string", "minLength": 1 }
+        }
+      },
+      "SpaceSummary": {
+        "type": "object", "additionalProperties": false, "required": ["spaceId", "title", "permissions"],
+        "properties": {
+          "spaceId": { "$ref": "#/components/schemas/Id" },
+          "title": { "type": "string", "maxLength": 120 },
+          "permissions": {
+            "type": "array", "uniqueItems": true,
+            "items": { "type": "string", "enum": ["readDraft", "edit", "publish"] }
+          }
+        }
+      },
+      "PublicSpace": {
+        "type": "object", "additionalProperties": false, "required": ["handle", "space", "content"],
+        "properties": {
+          "handle": { "$ref": "#/components/schemas/Label" },
+          "space": { "$ref": "#/components/schemas/Label" },
+          "content": { "$ref": "#/components/schemas/Content" }
+        }
+      },
+      "Content": {
+        "description": "Минимальные поля будущего снимка. Весь текст выводится как обычный текст. Структура остальных блоков Studio уточняется отдельно.",
+        "type": "object", "additionalProperties": false, "required": ["title", "template"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "bio": { "type": "string", "maxLength": 1000 },
+          "template": { "type": "string", "enum": ["Obsidian", "Pure", "Atmosphere", "Corporate", "Creator", "Executive"] }
+        }
+      },
+      "DraftInput": {
+        "type": "object", "additionalProperties": false, "required": ["content", "visibility"],
+        "properties": {
+          "content": { "$ref": "#/components/schemas/Content" },
+          "visibility": { "$ref": "#/components/schemas/Visibility" }
+        }
+      },
+      "Draft": {
+        "type": "object", "additionalProperties": false, "required": ["version", "draft"],
+        "properties": {
+          "version": { "$ref": "#/components/schemas/Version" },
+          "draft": { "$ref": "#/components/schemas/DraftInput" }
+        }
+      },
+      "Error": {
+        "type": "object", "additionalProperties": false, "required": ["code"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[a-z_]{1,64}$", "description": "Стабильный код для локализации, без персональных данных" },
+          "requestId": { "$ref": "#/components/schemas/Id" }
+        }
+      }
+    }
+  }
+}

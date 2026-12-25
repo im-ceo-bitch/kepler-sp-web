@@ -1,0 +1,26 @@
+[package]
+name = "spyder-id-runtime"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[dependencies]
+axum = { version = "0.8.6", features = ["json"] }
+tokio = { version = "1.48", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+rusqlite = { version = "0.37", features = ["bundled", "backup"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+rand = "0.9"
+subtle = "2.6"
+image = { version = "0.25.8", default-features = false, features = ["png", "jpeg", "webp"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+tempfile = "3"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1

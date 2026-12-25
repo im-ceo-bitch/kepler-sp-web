@@ -1,0 +1,27 @@
+# Optional, manually installed in a future GitHub workflow update.
+# This content-only ZIP leaves all active .github/workflows files unchanged.
+name: Spyder ID Runtime Check
+on:
+  push:
+    paths: ['id-backend/**', 'id-web/**', 'docs/spyder-id/**']
+  pull_request:
+    paths: ['id-backend/**', 'id-web/**', 'docs/spyder-id/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up toolchain
+        run: rustup toolchain install 1.90.0 --profile minimal --component rustfmt,clippy
+      - name: Verify locked runtime and staging round trip
+        env:
+          RUSTUP_TOOLCHAIN: '1.90.0'
+        run: bash id-backend/ops/verify.sh
+      - name: Verify prior frontend
+        run: |
+          node id-web/scripts/lint.mjs
+          node --test id-web/tests/*.test.mjs
